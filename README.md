@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Manikanta Arigela — portfolio
 
 **“Data in. Useful things out.”** A static, single-page portfolio for **Arigela Durga Sai Manikanta** (“Manikanta Arigela”), an AI & Data Science undergraduate at KIET building across data pipelines, applied AI and full-stack interfaces.
@@ -142,3 +143,6 @@ No framework, animation library, icon pack or third-party request ships with the
 - LinkedIn posts remain the one requested content type not represented, because the data could not be retrieved. See “Content sources and honesty”.
 
 See `DESIGN_NOTES.md` for the design read, palette shift, motion system, self-critique and QA log.
+=======
+# ManikantaArigela_portfolio
+>>>>>>> f61e359baddd026e7d2b4c3087178f85becfc1e9
