@@ -1,0 +1,17 @@
+{
+  "name": "manikanta-arigela-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Manikanta Arigela — AI & Data Science undergraduate, data, AI and full-stack builder.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "python -m http.server 4173",
+    "test": "node tests/interactions.mjs",
+    "test:axe": "node tests/audit.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
+  }
+}

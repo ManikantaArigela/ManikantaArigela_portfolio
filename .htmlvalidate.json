@@ -1,0 +1,21 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "no-inline-style": [
+      "error",
+      {
+        "allowedProperties": [
+          "--i",
+          "--h",
+          "--w",
+          "--d",
+          "--rd",
+          "--sheet",
+          "--rot",
+          "--dash",
+          "--off"
+        ]
+      }
+    ]
+  }
+}

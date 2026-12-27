@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maren Solberg, Cartographer</title>
+  <meta name="description" content="Maren Solberg is an independent cartographer in Bergen, making trail maps, city atlases and wayfinding systems that help people read the ground.">
+  <meta name="author" content="Maren Solberg (fictional concept)">
+  <meta name="theme-color" content="#E8EEE7">
+  <meta property="og:title" content="Maren Solberg, Cartographer">
+  <meta property="og:description" content="Trail maps, atlases and wayfinding drawn to help people read the ground. A fictional portfolio concept.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230D2B2F'/%3E%3Cpath d='M16 5.5 22 21l-6-3.7L10 21Z' fill='%23E94A28'/%3E%3Ccircle cx='16' cy='17' r='2' fill='%23F4EFDF'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Maren Solberg, back to top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 5.5 21.6 20.4 16 17.2 10.4 20.4Z" fill="#E94A28"/>
+          <circle cx="16" cy="20.5" r="2.2" fill="currentColor"/>
+        </svg>
+        <span>Maren Solberg</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#work">Selected maps</a>
+        <a href="#approach">How I work</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="header-cta" href="#contact">Start a map</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Places,<br>drawn to be<br>walked.</h1>
+          <p class="hero-intro">I'm Maren Solberg. I make trail maps, atlases and wayfinding that help people read the ground and enjoy getting a little lost.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#work">See selected maps</a>
+            <a class="btn btn--quiet" href="#contact">Start a project</a>
+          </div>
+          <p class="hero-note"><span class="tick" aria-hidden="true"></span>Independent cartographer in Bergen. Booking from March 2027.</p>
+        </div>
+
+        <div class="hero-map">
+          <figure class="map-sheet" aria-labelledby="hero-map-caption">
+            <figcaption class="map-head" id="hero-map-caption">
+              <span>Kestrel Isle</span>
+              <span>Trail sheet 01</span>
+            </figcaption>
+            <div class="map-stage">
+              <!-- @include:hero-kestrel.svg -->
+            </div>
+            <div class="map-dock">
+              <div class="dock-tabs" role="group" aria-label="Preview a route on Kestrel Isle">
+                <button type="button" data-route-btn="harbour" aria-pressed="true">Harbour loop</button>
+                <button type="button" data-route-btn="ridge" aria-pressed="false">Ridge route</button>
+                <button type="button" data-route-btn="tide" aria-pressed="false">Tide crossing</button>
+              </div>
+              <div class="route-readout" aria-live="polite" aria-atomic="true">
+                <p class="route-desc" id="route-desc">A gentle half-day circuit through the lower valleys, with a bothy at midday and two swimming spots.</p>
+                <dl class="route-stats">
+                  <div><dt>Distance</dt><dd id="route-distance">8.6 km</dd></div>
+                  <div><dt>Ascent</dt><dd id="route-ascent">210 m</dd></div>
+                  <div><dt>Walking time</dt><dd id="route-time">3–4 hours</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="map-foot">
+              <span>1 : 25 000</span>
+              <span>Contours 10 m</span>
+              <span>Surveyed 2025</span>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="clients" aria-label="Selected clients">
+      <div class="wrap clients-inner">
+        <span class="clients-label">Maps made for</span>
+        <p>North Coast Trail Association, Fjordvegen, Wildscape Books, Bergen Slow Walks and Fjellheim Press.</p>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="work-title">Selected maps</h2>
+          <p>Three recent projects, each drawn for a different way of moving: on foot, on water and one card at a time.</p>
+        </div>
+      </div>
+
+      <article class="project project--paper" id="kestrel" aria-labelledby="kestrel-title">
+        <div class="wrap project-paper-grid">
+          <figure class="print-frame">
+            <div class="print-art">
+              <!-- @include:project-kestrel.svg -->
+            </div>
+            <figcaption class="print-caption">
+              <span>Kestrel Isle, trail sheet 01</span>
+              <span>Folded map, 100 × 210 mm</span>
+            </figcaption>
+          </figure>
+          <div class="project-copy">
+            <p class="project-meta">Trail map, 2025</p>
+            <h3 id="kestrel-title">Kestrel Isle</h3>
+            <p class="project-lede">A route map for a wind-scoured island where the path disappears every time it rains.</p>
+            <p>The association needed one trustworthy sheet for walkers, wardens and the trailhead board. The map uses three clearly different routes, a tidal-crossing warning you cannot miss and contours that still read through a wet map case.</p>
+            <dl class="project-facts">
+              <div><dt>Client</dt><dd>North Coast Trail Association</dd></div>
+              <div><dt>Deliverables</dt><dd>Folded trail map, trailhead panel, offline tiles</dd></div>
+              <div><dt>Scale</dt><dd>1:25,000 with 10 m contours</dd></div>
+            </dl>
+            <button class="btn case-link" type="button" data-case="kestrel" aria-haspopup="dialog">Read the case study</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="project project--fjord" id="fjordvegen" aria-labelledby="fjordvegen-title">
+        <div class="wrap project-wide">
+          <div class="project-copy">
+            <p class="project-meta">Wayfinding system, 2024</p>
+            <h3 id="fjordvegen-title">Fjordvegen</h3>
+            <p class="project-lede">A ferry network on Norway's west coast, redrawn as a travel-time diagram instead of a timetable.</p>
+            <p>Six quays, three services and a crossing that only runs in summer. The system shows which boat to take, where to change and how long the water takes, on posters, pocket cards and the booking site.</p>
+            <dl class="project-facts">
+              <div><dt>Client</dt><dd>Fjordvegen ferry cooperative</dd></div>
+              <div><dt>Deliverables</dt><dd>Travel-time diagram, quay posters, pocket timetable</dd></div>
+              <div><dt>Services</dt><dd>Express, local and cross-fjord</dd></div>
+            </dl>
+            <button class="btn btn--light case-link" type="button" data-case="fjordvegen" aria-haspopup="dialog">Read the case study</button>
+          </div>
+          <figure class="fjord-art" aria-labelledby="fjord-caption">
+            <div class="fjord-svg-wrap fjord-svg-wrap--wide">
+              <!-- @include:project-fjord.svg -->
+            </div>
+            <div class="fjord-svg-wrap fjord-svg-wrap--tall">
+              <!-- @include:project-fjord-tall.svg -->
+            </div>
+            <figcaption class="fjord-caption" id="fjord-caption">
+              <span>Travel-time diagram, not to scale</span>
+              <span>Sheet 02 of 03</span>
+            </figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="project project--atlas" id="sundays" aria-labelledby="sundays-title">
+        <div class="wrap">
+          <div class="atlas-head">
+            <div class="atlas-title">
+              <p class="project-meta">Pocket atlas, 2025</p>
+              <h3 id="sundays-title">Fifty-two Sundays</h3>
+              <p class="project-lede">One year of small walks around Bergen, mapped as a deck of tear-out cards.</p>
+            </div>
+            <div class="atlas-detail">
+              <p>Each card holds a route, a piece of contour rhythm and one thing worth noticing. Collected in a folded wallet, the set is meant to be carried, marked and taken apart.</p>
+              <dl class="project-facts">
+                <div><dt>Client</dt><dd>Self-initiated, published with Fjellheim Press</dd></div>
+                <div><dt>Deliverables</dt><dd>52-card tear-out atlas, folded wallet, slipcase</dd></div>
+                <div><dt>Format</dt><dd>80 × 100 mm cards, two spot colours</dd></div>
+              </dl>
+              <button class="btn case-link" type="button" data-case="sundays" aria-haspopup="dialog">Read the case study</button>
+            </div>
+          </div>
+          <figure class="atlas-figure" aria-labelledby="atlas-caption">
+            <div class="atlas-scroll" tabindex="0" role="group" aria-label="Fifty-two Sundays map sheet. Scroll sideways on narrow screens to see all 52 cards.">
+              <div class="atlas-sheet">
+                <!-- @include:project-atlas.svg -->
+              </div>
+            </div>
+            <figcaption class="atlas-caption" id="atlas-caption">
+              <span>52 cards arranged as one unfolded sheet</span>
+              <span class="atlas-hint">Swipe the sheet sideways to unfold it</span>
+              <span class="atlas-sheet-no">Sheet 03 of 03</span>
+            </figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <section class="approach" id="approach" aria-labelledby="approach-title">
+      <div class="wrap">
+        <div class="section-head section-head--approach">
+          <h2 id="approach-title">How a map gets made</h2>
+          <p>No two projects follow the same line, but the work usually moves through four stages. You'll know what to expect at each one.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-no" aria-hidden="true">01</span>
+            <h3>Walk it first</h3>
+            <p>I read the ground before I draw it: the junction that confuses everyone, the view worth a pause and the path that vanishes in rain.</p>
+          </li>
+          <li>
+            <span class="step-no" aria-hidden="true">02</span>
+            <h3>Decide what matters</h3>
+            <p>Every map is an argument about attention. We choose the route, the scale and what to leave off, then test those choices against how people move.</p>
+          </li>
+          <li>
+            <span class="step-no" aria-hidden="true">03</span>
+            <h3>Draw, test, redraw</h3>
+            <p>Drafts go out to walkers, rangers and printers. If a line doesn't survive a wet afternoon, it gets redrawn.</p>
+          </li>
+          <li>
+            <span class="step-no" aria-hidden="true">04</span>
+            <h3>Make it travel</h3>
+            <p>You get print-ready sheets, offline tiles and sign-ready artwork, plus source files your team can update.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="wrap about-grid">
+        <figure class="about-quote">
+          <blockquote>
+            <p>A good map doesn't just show you where things are. It shows you what to notice.</p>
+          </blockquote>
+          <figcaption>Working note, pinned above the drawing table</figcaption>
+        </figure>
+        <div class="about-bio">
+          <h2 id="about-title">Hello from Bergen</h2>
+          <p>I grew up on Norway's west coast, where the weather likes to redraw the plans. I've spent twelve years turning trails, ferry routes and neighbourhoods into maps people can trust in the rain.</p>
+          <p>I work between drawing board and code, alongside rangers, editors and designers. Good cartography is less about decoration than editing: knowing what to leave off so the important things have room.</p>
+          <p class="field-kit"><span>Field kit</span>A 0.3 mm Rotring, a brass compass, a notebook that can take rain and more snacks than strictly necessary.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-grid">
+        <div class="contact-copy">
+          <h2 id="contact-title">Have a place that deserves a better map?</h2>
+          <p class="contact-intro">Tell me where it is, who needs to find their way and how the map will be used. I'll reply within two working days with a few questions and a rough budget.</p>
+          <p class="contact-direct">
+            <span>Or email directly</span>
+            <a href="mailto:hello@marensolberg.no">hello@marensolberg.no</a>
+          </p>
+          <p class="hero-note"><span class="tick" aria-hidden="true"></span>Booking projects from March 2027. Small commissions welcome.</p>
+        </div>
+
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="form-summary" id="form-summary" role="alert" tabindex="-1" aria-labelledby="form-summary-title" hidden>
+            <p class="form-summary-title" id="form-summary-title">Check these fields before sending</p>
+            <ul id="form-summary-list"></ul>
+          </div>
+
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" aria-invalid="false">
+            <p class="field-error" id="name-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-error" aria-invalid="false">
+            <p class="field-error" id="email-error"></p>
+          </div>
+
+          <div class="field field--select">
+            <label for="project-type">What do you need?</label>
+            <div class="select-wrap">
+              <select id="project-type" name="project-type">
+                <option>Trail or outdoor map</option>
+                <option>City or walking map</option>
+                <option>Wayfinding or signage</option>
+                <option>Book, atlas or print</option>
+                <option>Something else</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">The place, and what you have in mind</label>
+            <textarea id="message" name="message" rows="4" required aria-describedby="message-error" aria-invalid="false"></textarea>
+            <p class="field-error" id="message-error"></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit">Send project details</button>
+            <p class="form-note" id="form-status" role="status" aria-live="polite">This opens your email app with the details filled in. Nothing is sent from this page.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-top">
+      <div class="footer-brand">
+        <a href="#top" class="brand brand--footer" aria-label="Maren Solberg, back to top">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 5.5 21.6 20.4 16 17.2 10.4 20.4Z" fill="#E94A28"/>
+            <circle cx="16" cy="20.5" r="2.2" fill="currentColor"/>
+          </svg>
+          <span>Maren Solberg</span>
+        </a>
+        <p>Cartographer in Bergen, Norway.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#work">Selected maps</a>
+        <a href="#approach">How I work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Start a map</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Maren Solberg. Drawn to be used.</p>
+      <p>A fictional portfolio concept. The cartographer, clients and projects are imagined.</p>
+    </div>
+  </footer>
+
+  <!-- Case study dialogs -->
+  <dialog class="case-dialog" id="case-kestrel" aria-labelledby="case-kestrel-title">
+    <div class="dialog-bar">
+      <span class="dialog-label">Case note: trail map</span>
+      <button class="dialog-close" type="button" data-close-dialog>Close</button>
+    </div>
+    <div class="dialog-content">
+      <p class="project-meta">Kestrel Isle, 2025</p>
+      <h2 id="case-kestrel-title">One sheet for an island of shortcuts</h2>
+      <p class="dialog-lede">A small island with a big tidal problem, and five different maps in circulation.</p>
+      <dl class="dialog-facts">
+        <div><dt>Client</dt><dd>North Coast Trail Association</dd></div>
+        <div><dt>Year</dt><dd>2025</dd></div>
+        <div><dt>Format</dt><dd>Folded map and trailhead panel</dd></div>
+      </dl>
+      <section>
+        <h3>The brief</h3>
+        <p>The association had five versions of the island map in use: a laminated sheet from 2016, two PDFs, a photo on the harbour noticeboard and a hand-drawn sketch of the tidal shortcut. Walkers trusted none of them. The ask was one map that could replace the lot.</p>
+      </section>
+      <section>
+        <h3>What I drew</h3>
+        <p>I walked all 38 kilometres of path over three visits, then rebuilt the map around decisions rather than decoration. Three routes are named for what they do, the tidal crossing is drawn as a dotted line with a plain warning, and the contours are the first thing you see. The same drawing feeds the print sheet, the trailhead panel and offline tiles.</p>
+      </section>
+      <section>
+        <h3>What changed</h3>
+        <p>Every junction now has one name, and that name matches the signs on the ground. The association can update a route without redrawing the island, and visitors get the same picture whether they meet it on paper or on a phone.</p>
+      </section>
+      <div class="dialog-cta">
+        <p>Have a trail that needs the same clarity?</p>
+        <a class="btn" href="#contact" data-close-to-contact>Start a map</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="case-dialog" id="case-fjordvegen" aria-labelledby="case-fjordvegen-title">
+    <div class="dialog-bar">
+      <span class="dialog-label">Case note: wayfinding</span>
+      <button class="dialog-close" type="button" data-close-dialog>Close</button>
+    </div>
+    <div class="dialog-content">
+      <p class="project-meta">Fjordvegen, 2024</p>
+      <h2 id="case-fjordvegen-title">A timetable you can read at a glance</h2>
+      <p class="dialog-lede">Six quays, three services and a crossing that only runs in summer.</p>
+      <dl class="dialog-facts">
+        <div><dt>Client</dt><dd>Fjordvegen ferry cooperative</dd></div>
+        <div><dt>Year</dt><dd>2024</dd></div>
+        <div><dt>Format</dt><dd>Diagram system and timetable</dd></div>
+      </dl>
+      <section>
+        <h3>The brief</h3>
+        <p>Fjordvegen's timetable worked, but only if you already understood it. Visitors missed connections because the old map showed distance while travellers needed travel time. The co-op wanted a diagram that made the next decision obvious.</p>
+      </section>
+      <section>
+        <h3>What I drew</h3>
+        <p>A travel-time diagram, deliberately not to scale. Land is pushed to the edges, water becomes the page, and the three services are drawn as separate coloured lines with interchanges large enough to find at a glance. Express stops sit far apart, local stops sit close together, so rhythm does the work numbers usually do.</p>
+      </section>
+      <section>
+        <h3>What changed</h3>
+        <p>The system now runs across quay posters, a pocket timetable and the co-op's booking pages. The summer-only crossing has its own cream line, which explains the seasonal service without a paragraph of small print.</p>
+      </section>
+      <div class="dialog-cta">
+        <p>Untangling a route network of your own?</p>
+        <a class="btn" href="#contact" data-close-to-contact>Start a map</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="case-dialog" id="case-sundays" aria-labelledby="case-sundays-title">
+    <div class="dialog-bar">
+      <span class="dialog-label">Case note: pocket atlas</span>
+      <button class="dialog-close" type="button" data-close-dialog>Close</button>
+    </div>
+    <div class="dialog-content">
+      <p class="project-meta">Fifty-two Sundays, 2025</p>
+      <h2 id="case-sundays-title">The short walk, taken seriously</h2>
+      <p class="dialog-lede">A year of nearby routes, small enough to fit in a coat pocket.</p>
+      <dl class="dialog-facts">
+        <div><dt>Client</dt><dd>Self-initiated with Fjellheim Press</dd></div>
+        <div><dt>Year</dt><dd>2025</dd></div>
+        <div><dt>Format</dt><dd>52 tear-out cards in a folded wallet</dd></div>
+      </dl>
+      <section>
+        <h3>The brief</h3>
+        <p>After years of drawing long routes for other people, I wanted a project about the short walk: the hour after work, the Sunday loop, the path you take when you only have half a tank of energy.</p>
+      </section>
+      <section>
+        <h3>What I drew</h3>
+        <p>Each card holds one walk within a tram ride of central Bergen. The front gives the route, a contour rhythm and a single thing to notice; the back carries practical notes. Cards are numbered for the year but colour-coded by mood, so you can pull one at random or follow the calendar.</p>
+      </section>
+      <section>
+        <h3>What changed</h3>
+        <p>The edition was printed as a single perforated sheet in two spot colours: dark petrol and a hot trail orange, with lichen green for the wilder walks. The sheet folds into a wallet, and each card can be torn out and carried without the rest.</p>
+      </section>
+      <div class="dialog-cta">
+        <p>Thinking of a printed piece of your own?</p>
+        <a class="btn" href="#contact" data-close-to-contact>Start a map</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
