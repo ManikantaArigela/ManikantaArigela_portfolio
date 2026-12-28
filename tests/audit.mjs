@@ -17,6 +17,11 @@ const totals = { violations: 0, incomplete: 0, passes: 0, scans: 0 };
 const allViolations = [];
 
 async function runAxe(page, label) {
+  // Let finite fades, counters and state transitions settle so axe never samples a blended mid-frame.
+  await page.waitForFunction(() => document.getAnimations().every((a) => {
+    const timing = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+    return !timing || timing.iterations === Infinity || a.playState !== 'running';
+  }), null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(axeSource);
   const res = await page.evaluate(async () => {
     return await window.axe.run(document, {
@@ -47,7 +52,7 @@ async function openPage(width, height, options = {}) {
   const page = await ctx.newPage();
   await page.goto(URL, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(900);
   return { ctx, page };
 }
 
@@ -59,7 +64,7 @@ async function openPage(width, height, options = {}) {
   // Repository explorer: filtered state, then empty state, then reset.
   await page.locator('[data-repo-filter="ai"]').scrollIntoViewIfNeeded();
   await page.click('[data-repo-filter="ai"]');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(320);
   await runAxe(page, 'desktop 1440 — repository explorer filtered (AI & data)');
   await page.fill('#repo-search', 'zzzz-no-match');
   await page.waitForTimeout(150);
@@ -126,7 +131,7 @@ async function openPage(width, height, options = {}) {
 
   await page.locator('[data-repo-filter="fork"]').scrollIntoViewIfNeeded();
   await page.click('[data-repo-filter="fork"]');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(320);
   await runAxe(page, 'mobile 390 — repository explorer filtered to working forks');
 
   const mScroll = async (sel, offset, wait) => {

@@ -560,6 +560,100 @@
     apply();
   }
 
+  /* ---------- Upstream dispatches: sliding window for pull requests ---------- */
+  const pullTrack = $('[data-pull-track]');
+  if (pullTrack) {
+    const pullItems = $$('.pull', pullTrack);
+    const pullUi = $('[data-pull-ui]');
+    const pullPrev = $('[data-pull-prev]', pullUi || pullTrack.parentElement);
+    const pullNext = $('[data-pull-next]', pullUi || pullTrack.parentElement);
+    const pullCurrent = $('[data-pull-current]');
+    const pullThumb = $('[data-pull-thumb]');
+    const pullCount = pullItems.length;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    let pullFrame = 0;
+    let pullLead = 0;
+
+    const pullMetrics = () => {
+      const origin = pullItems[0].offsetLeft;
+      return pullItems.map((item) => ({
+        start: item.offsetLeft - origin,
+        end: item.offsetLeft - origin + item.offsetWidth,
+      }));
+    };
+
+    const measurePull = () => {
+      pullFrame = 0;
+      if (reduceMotion.matches || !pullItems.length) return;
+      const metrics = pullMetrics();
+      const max = Math.max(0, pullTrack.scrollWidth - pullTrack.clientWidth);
+      const left = Math.min(max, Math.max(0, pullTrack.scrollLeft));
+      const trackStyle = window.getComputedStyle(pullTrack);
+      const inset = (parseFloat(trackStyle.paddingLeft) || 0) + (parseFloat(trackStyle.paddingRight) || 0);
+      const viewEnd = left + Math.max(0, pullTrack.clientWidth - inset);
+      let first = pullCount - 1;
+      let last = 0;
+      metrics.forEach((m, i) => {
+        if (m.end > left + 6) first = Math.min(first, i);
+        if (m.start < viewEnd - 6) last = Math.max(last, i);
+      });
+      if (last < first) last = first;
+      pullLead = first;
+      if (pullCurrent) pullCurrent.textContent = last > first ? `${pad2(first + 1)}–${pad2(last + 1)}` : pad2(first + 1);
+      if (pullPrev) pullPrev.disabled = left <= 12;
+      if (pullNext) pullNext.disabled = left >= max - 8;
+      if (pullThumb) {
+        const total = pullTrack.scrollWidth || 1;
+        const widthPct = Math.min(100, Math.max(12, (pullTrack.clientWidth / total) * 100));
+        const leftPct = Math.min(100 - widthPct, (left / total) * 100);
+        pullThumb.style.width = `${widthPct.toFixed(2)}%`;
+        pullThumb.style.left = `${leftPct.toFixed(2)}%`;
+      }
+    };
+    const requestPullState = () => {
+      if (!pullFrame) pullFrame = window.requestAnimationFrame(measurePull);
+    };
+    const goToPull = (index) => {
+      const target = pullItems[Math.min(pullCount - 1, Math.max(0, index))];
+      if (!target) return;
+      const metrics = pullMetrics();
+      const max = Math.max(0, pullTrack.scrollWidth - pullTrack.clientWidth);
+      const at = Math.min(max, Math.max(0, metrics[pullItems.indexOf(target)].start));
+      pullTrack.scrollTo({ left: at, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    if (pullPrev) pullPrev.addEventListener('click', () => goToPull(pullLead - 1));
+    if (pullNext) pullNext.addEventListener('click', () => goToPull(pullLead + 1));
+    pullTrack.addEventListener('scroll', requestPullState, { passive: true });
+    pullTrack.addEventListener('keydown', (event) => {
+      if (event.target !== pullTrack) return;
+      let next = null;
+      switch (event.key) {
+        case 'ArrowRight': next = pullLead + 1; break;
+        case 'ArrowLeft': next = pullLead - 1; break;
+        case 'Home': next = 0; break;
+        case 'End': next = pullCount - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      goToPull(next);
+    });
+    const resetPull = () => {
+      if (reduceMotion.matches) {
+        pullTrack.scrollLeft = 0;
+        if (pullFrame) {
+          window.cancelAnimationFrame(pullFrame);
+          pullFrame = 0;
+        }
+        return;
+      }
+      requestPullState();
+    };
+    window.addEventListener('resize', requestPullState);
+    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', resetPull);
+    measurePull();
+  }
+
   /* ---------- Pointer spotlight on cards (fine pointers only) ---------- */
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (finePointer.matches && !reduceMotion.matches) {
@@ -648,6 +742,237 @@
     });
   }
 
+  /* ---------- V3/V5 Superconscious: dust canvas, cursor aura, hero tilt, magnetic buttons ---------- */
+  const dustCanvas = $('[data-dust]');
+  const dustCtx = dustCanvas && dustCanvas.getContext ? dustCanvas.getContext('2d') : null;
+  if (dustCanvas && dustCtx) {
+    const dustPalette = ['248, 245, 255', '224, 200, 255', '139, 92, 255', '124, 77, 255', '157, 183, 255'];
+    let dustDpr = 1;
+    let dustW = 0;
+    let dustH = 0;
+    let dustParticles = [];
+    let dustRaf = 0;
+    let dustLast = 0;
+    let dustRunning = false;
+
+    const seedDust = () => {
+      const count = Math.max(24, Math.min(84, Math.round((dustW * dustH) / 26000)));
+      dustParticles = Array.from({ length: count }, (_, index) => ({
+        x: Math.random() * dustW,
+        y: Math.random() * dustH,
+        r: 0.7 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -(0.08 + Math.random() * 0.22),
+        a: 0.18 + Math.random() * 0.5,
+        tw: Math.random() * Math.PI * 2,
+        ts: 0.006 + Math.random() * 0.014,
+        c: dustPalette[index % dustPalette.length]
+      }));
+    };
+
+    const sizeDust = () => {
+      dustDpr = Math.min(2, window.devicePixelRatio || 1);
+      dustW = Math.max(1, window.innerWidth);
+      dustH = Math.max(1, window.innerHeight);
+      dustCanvas.width = Math.round(dustW * dustDpr);
+      dustCanvas.height = Math.round(dustH * dustDpr);
+      dustCtx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
+      seedDust();
+    };
+
+    const drawDust = (dt, still) => {
+      dustCtx.clearRect(0, 0, dustW, dustH);
+      for (const p of dustParticles) {
+        if (!still) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.tw += p.ts * dt;
+          if (p.y < -14) {
+            p.y = dustH + 12;
+            p.x = Math.random() * dustW;
+          }
+          if (p.x < -14) p.x = dustW + 12;
+          else if (p.x > dustW + 14) p.x = -12;
+        }
+        const alpha = still ? p.a * 0.82 : p.a * (0.55 + 0.45 * Math.sin(p.tw));
+        dustCtx.beginPath();
+        dustCtx.fillStyle = `rgba(${p.c}, ${alpha.toFixed(3)})`;
+        dustCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        dustCtx.fill();
+        if (p.r > 1.7) {
+          dustCtx.beginPath();
+          dustCtx.fillStyle = `rgba(${p.c}, ${(alpha * 0.16).toFixed(3)})`;
+          dustCtx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2);
+          dustCtx.fill();
+        }
+      }
+    };
+
+    const dustTick = (ts) => {
+      if (!dustRunning) return;
+      const dt = Math.min(2.4, dustLast ? (ts - dustLast) / 16.667 : 1);
+      dustLast = ts;
+      drawDust(dt, false);
+      dustRaf = window.requestAnimationFrame(dustTick);
+    };
+
+    const startDust = () => {
+      if (dustRunning || reduceMotion.matches || document.hidden) return;
+      dustRunning = true;
+      dustLast = 0;
+      dustRaf = window.requestAnimationFrame(dustTick);
+    };
+
+    const stopDust = () => {
+      dustRunning = false;
+      if (dustRaf) window.cancelAnimationFrame(dustRaf);
+      dustRaf = 0;
+    };
+
+    sizeDust();
+    if (reduceMotion.matches) drawDust(0, true);
+    else startDust();
+
+    let dustResizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(dustResizeTimer);
+      dustResizeTimer = window.setTimeout(() => {
+        sizeDust();
+        if (reduceMotion.matches) drawDust(0, true);
+      }, 140);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopDust();
+      else if (!reduceMotion.matches) startDust();
+    });
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', () => {
+        stopDust();
+        sizeDust();
+        if (reduceMotion.matches) drawDust(0, true);
+        else startDust();
+      });
+    }
+  }
+
+  const cursorAura = $('[data-cursor-aura]');
+  if (cursorAura && finePointer.matches) {
+    let auraX = window.innerWidth / 2;
+    let auraY = window.innerHeight / 2;
+    let auraTx = auraX;
+    let auraTy = auraY;
+    let auraRaf = 0;
+    let auraOn = false;
+    const paintAura = () => {
+      auraRaf = 0;
+      if (reduceMotion.matches) return;
+      auraX += (auraTx - auraX) * 0.12;
+      auraY += (auraTy - auraY) * 0.12;
+      cursorAura.style.transform = `translate3d(${auraX.toFixed(1)}px, ${auraY.toFixed(1)}px, 0)`;
+      if (Math.abs(auraTx - auraX) > 0.4 || Math.abs(auraTy - auraY) > 0.4) {
+        auraRaf = window.requestAnimationFrame(paintAura);
+      }
+    };
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reduceMotion.matches) return;
+      auraTx = event.clientX;
+      auraTy = event.clientY;
+      if (!auraOn) {
+        auraOn = true;
+        auraX = auraTx;
+        auraY = auraTy;
+        cursorAura.classList.add('is-on');
+      }
+      cursorAura.classList.add('is-visible');
+      if (!auraRaf) auraRaf = window.requestAnimationFrame(paintAura);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cursorAura.classList.remove('is-visible'));
+    window.addEventListener('blur', () => cursorAura.classList.remove('is-visible'));
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', () => {
+        if (reduceMotion.matches) {
+          cursorAura.classList.remove('is-visible');
+          cursorAura.style.removeProperty('transform');
+        }
+      });
+    }
+  }
+
+  const heroWrap = $('.hero__wrap');
+  const resetHeroTilt = () => {
+    if (!heroDeck) return;
+    heroDeck.style.removeProperty('--dx');
+    heroDeck.style.removeProperty('--dy');
+  };
+  if (heroWrap && heroDeck && finePointer.matches) {
+    let tiltRaf = 0;
+    let tiltEvent = null;
+    const paintTilt = () => {
+      tiltRaf = 0;
+      if (!tiltEvent) return;
+      if (reduceMotion.matches) {
+        resetHeroTilt();
+        return;
+      }
+      const rect = heroWrap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dx = Math.min(1, Math.max(-1, ((tiltEvent.clientX - rect.left) / rect.width - 0.5) * 2));
+      const dy = Math.min(1, Math.max(-1, ((tiltEvent.clientY - rect.top) / rect.height - 0.5) * 2));
+      heroDeck.style.setProperty('--dx', dx.toFixed(3));
+      heroDeck.style.setProperty('--dy', dy.toFixed(3));
+    };
+    heroWrap.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reduceMotion.matches) return;
+      tiltEvent = event;
+      if (!tiltRaf) tiltRaf = window.requestAnimationFrame(paintTilt);
+    }, { passive: true });
+    heroWrap.addEventListener('pointerleave', () => {
+      tiltEvent = null;
+      resetHeroTilt();
+    });
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', () => {
+        if (reduceMotion.matches) {
+          tiltEvent = null;
+          resetHeroTilt();
+        }
+      });
+    }
+  }
+
+  const magneticEls = $$('.btn');
+  if (magneticEls.length && finePointer.matches) {
+    magneticEls.forEach((el) => {
+      let magRaf = 0;
+      let magEvent = null;
+      const paintMag = () => {
+        magRaf = 0;
+        if (!magEvent) return;
+        if (reduceMotion.matches) {
+          el.style.removeProperty('--mag-x');
+          el.style.removeProperty('--mag-y');
+          return;
+        }
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = Math.min(1, Math.max(-1, ((magEvent.clientX - rect.left) / rect.width - 0.5) * 2));
+        const dy = Math.min(1, Math.max(-1, ((magEvent.clientY - rect.top) / rect.height - 0.5) * 2));
+        el.style.setProperty('--mag-x', `${(dx * 5).toFixed(1)}px`);
+        el.style.setProperty('--mag-y', `${(dy * 4).toFixed(1)}px`);
+      };
+      el.addEventListener('pointermove', (event) => {
+        if (reduceMotion.matches || event.pointerType === 'touch') return;
+        magEvent = event;
+        if (!magRaf) magRaf = window.requestAnimationFrame(paintMag);
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        magEvent = null;
+        el.style.removeProperty('--mag-x');
+        el.style.removeProperty('--mag-y');
+      });
+    });
+  }
+
   /* ---------- Stacked field sheets ---------- */
   const sheetStack = $('[data-sheets]');
   const sheetEls = sheetStack ? $$('.sheet', sheetStack) : [];
@@ -691,6 +1016,22 @@
       if (section.id === currentId) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    return currentId;
+  };
+
+  /* ---------- V3/V5 Superconscious: scroll-linked scene chapters ---------- */
+  const scene = $('.v3-scene');
+  const chapterMap = { work: 'work', stack: 'work', signal: 'signal', about: 'frames', contact: 'contact' };
+  const updateV3Scene = (ratio, currentId) => {
+    if (!scene) return;
+    if (reduceMotion.matches) {
+      scene.style.removeProperty('--scroll');
+      scene.removeAttribute('data-chapter');
+      return;
+    }
+    scene.style.setProperty('--scroll', ratio.toFixed(3));
+    const chapter = chapterMap[currentId] || 'work';
+    if (scene.dataset.chapter !== chapter) scene.dataset.chapter = chapter;
   };
 
   let scrollFrame = 0;
@@ -703,9 +1044,10 @@
     if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
     if (progressPct) progressPct.textContent = `${Math.round(ratio * 100)}%`;
     if (header) header.classList.toggle('is-scrolled', y > 10);
-    updateActiveNav(y);
+    const currentId = updateActiveNav(y);
     updateSheets();
     updateBands(y);
+    updateV3Scene(ratio, currentId);
   };
   const requestScrollUI = () => {
     if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollUI);

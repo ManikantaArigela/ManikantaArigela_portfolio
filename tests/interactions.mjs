@@ -205,9 +205,9 @@ console.log('      heading outline: ' + basics.headings.join(' | '));
 console.log('      loaded fonts: ' + await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/"/g, '')} ${f.style}`).join(', ')));
 
 const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/"/g, '')}|${f.style}`));
-const expectedFonts = ['Bricolage Grotesque|normal', 'Instrument Sans|normal', 'Instrument Sans|italic', 'JetBrains Mono|normal'];
+const expectedFonts = ['Instrument Sans|normal', 'JetBrains Mono|normal', 'Instrument Serif|italic'];
 const missingFonts = expectedFonts.filter((font) => !fonts.includes(font));
-check('four self-hosted font faces load (display, body roman + italic, mono)', missingFonts.length === 0, missingFonts.join(', ') || fonts.join(', '));
+check('three self-hosted font families load (Instrument Sans display/body, JetBrains Mono, italic serif accent)', missingFonts.length === 0, missingFonts.join(', ') || fonts.join(', '));
 
 /* ---------- Project tracer tabs ---------- */
 section('Hero project tracer — tabs & keyboard');
@@ -381,12 +381,12 @@ for (const [key, expected] of stackKeySeq) {
   stackKeyLog.push(`${key}→${state.active}${good ? '' : ' (BAD)'}`);
 }
 check('toolkit: keyboard navigation wraps and tracks focus across all six tabs', stackKeysOk, stackKeyLog.join(' '));
-await sleep(page, 260);
+await sleep(page, 420);
 const stackSelectedStyle = await page.evaluate(() => {
   const cs = getComputedStyle(document.getElementById('stack-tab-data'));
   return { bg: cs.backgroundColor, color: cs.color };
 });
-check('toolkit: selected tab uses the amber-on-navy highlight', stackSelectedStyle.bg === 'rgb(240, 190, 79)' && stackSelectedStyle.color === 'rgb(15, 26, 46)', JSON.stringify(stackSelectedStyle));
+check('toolkit: selected tab uses the pastel-lilac-on-ink highlight (V5)', stackSelectedStyle.bg === 'rgb(224, 200, 255)' && stackSelectedStyle.color === 'rgb(7, 5, 15)', JSON.stringify(stackSelectedStyle));
 
 /* ---------- TDL task-flow board ---------- */
 section('TDL — interactive task-flow sketch');
@@ -572,7 +572,7 @@ await page.locator('[data-rag]').screenshot({ path: path.join(OUT, 'rag-done.png
 /* ---------- Kinetic band ---------- */
 section('Kinetic band — giant type, inline tiles, marquee');
 await page.locator('.kinetic__stage').scrollIntoViewIfNeeded();
-await sleep(page, 950);
+await sleep(page, 1400);
 const kinetic = await page.evaluate(() => {
   const root = document.querySelector('.kinetic');
   const stage = root.querySelector('.kinetic__stage');
@@ -705,11 +705,11 @@ check('the reel: two looping poster lanes with duplicated ghost copies (aria-hid
   reel.lanes.length === 2 && reel.lanes.every((l) => l.anim === 'reel-lane' && l.iter === 'infinite' && l.groups === 2 && l.posters.join() === '5,5' && l.ghostsHidden.join() === 'true' && l.ghostLinks === 5 && l.ghostTabs === '-1,-1,-1,-1,-1' && l.leadLinks === 5 && l.leadTabs === ',,,,' && l.ghostSameCopy) &&
   reel.lanes[0].dir === 'normal' && reel.lanes[1].dir === 'reverse' && reel.lanes[0].dur >= 30 && reel.lanes[1].dur > reel.lanes[0].dur && reel.shine === 20,
   JSON.stringify(reel.lanes));
-check('the reel: three tilted marquee ribbons (chalk, amber, sapphire) run decorative, seamless and animated',
+check('the reel: three tilted marquee ribbons (ink glass, pastel lilac, electric violet) run decorative, seamless and animated',
   reel.ribbons.length === 3 && reel.ribbons.every((r) => r.hidden === 'true' && r.groups === 2 && r.items.join() === '5,5' && r.sameCopy && r.anim === 'reel-marquee' && r.iter === 'infinite') &&
   reel.ribbons.map((r) => r.text).join(' | ') === 'selected builds · 2026 | data in · useful things out | five builds · one working method' &&
   reel.ribbons.map((r) => r.dir).join() === 'normal,reverse,normal' &&
-  reel.ribbons.map((r) => r.bg).join(' ') === 'rgb(243, 240, 232) rgb(240, 190, 79) rgb(31, 63, 196)',
+  reel.ribbons.map((r) => r.bg).join(' ') === 'rgb(15, 10, 34) rgb(224, 200, 255) rgb(139, 92, 255)',
   JSON.stringify(reel.ribbons.map((r) => `${r.text}:${r.dir}:${r.bg}`)));
 check('the reel: focusable group label, pause instructions and 44px footer links to work and toolkit',
   reel.windowRole === 'group' && /Project posters/.test(reel.windowLabel || '') && reel.windowTab === '0' &&
@@ -876,7 +876,7 @@ const vault = await page.evaluate(() => {
   };
 });
 check('the vault: heading, explanation and a two-column stage with the visual revealed',
-  vault.headRevealed && /the working vault/.test(vault.eyebrow) && vault.title === 'One vault. Three moves.' && vault.accent === 'rgb(240, 190, 79)' &&
+  vault.headRevealed && /the working vault/.test(vault.eyebrow) && vault.title === 'One vault. Three moves.' && vault.accent === 'rgb(224, 200, 255)' &&
   /raw material goes in/.test(vault.lead) && vault.visualRevealed && vault.columns === 2 && vault.visual.w >= 420 && Math.abs(vault.visual.w - vault.visual.h) <= 2,
   JSON.stringify({ head: vault.headRevealed, title: vault.title, visual: vault.visual, columns: vault.columns }));
 check('the vault: three concentric mechanical rings spin (outer, counter-rotating mid, inner) around the "M." core',
@@ -1086,11 +1086,11 @@ const liFactsOk = cards.li.facts.length === 3 &&
   cards.li.facts[0] === 'experience Data Analyst Intern · Bluestock · Jun–Aug 2026' &&
   cards.li.facts[1] === 'education B.Tech, Computer Science (AI & Data Science) · KIET · 2025–2028' &&
   cards.li.facts[2].startsWith('hands-on GenAI analytics, Java full stack, and UI/UX design with Figma');
-check('LinkedIn card: real portrait, exported headline and summary quote, top skills and profile facts on an ink panel',
+check('LinkedIn card: real portrait, exported headline and summary quote, top skills and profile facts on a dark glass panel',
   cards.li.revealed && cards.li.photo.src === 'assets/img/manikanta-portrait.png' && cards.li.photo.alt === 'Manikanta Arigela' && cards.li.photo.loaded && cards.li.photo.w >= 60 &&
   cards.li.name === 'Arigela Durga Sai Manikanta' && cards.li.headline.startsWith('Aspiring Data Professional | Python & SQL Developer') && cards.li.headline.includes('Apache Airflow') &&
   cards.li.quote.includes('As a passionate B.Tech Computer Science (AI & Data Science) student at KIET') && cards.li.source.includes('exported 21 Dec 2026') &&
-  cards.li.skills.join(', ') === 'Apache Airflow, Databases, Computer Simulations' && liFactsOk && /rgb\(15, 26, 46\)/.test(cards.li.bg),
+  cards.li.skills.join(', ') === 'Apache Airflow, Databases, Computer Simulations' && liFactsOk && /rgb\(11, 8, 23\)/.test(cards.li.bg),
   JSON.stringify({ photo: cards.li.photo, skills: cards.li.skills, facts: cards.li.facts, bg: cards.li.bg }));
 
 /* ---------- Upstream dispatches ---------- */
@@ -1347,15 +1347,15 @@ const finale = await page.evaluate(() => {
     deckHp: deck.style.getPropertyValue('--hp'), deckM42: new DOMMatrixReadOnly(ds.transform).m42,
   };
 });
-check('contact finale: deep navy night grid with the amber "useful." tile inline in the heading',
-  finale.bg === 'rgb(7, 12, 27)' && /radial-gradient/.test(finale.bgImage) && /linear-gradient/.test(finale.bgImage) && finale.overflow !== 'visible' &&
+check('contact finale: deep violet night grid with the pastel-lilac "useful." tile inline in the heading',
+  finale.bg === 'rgb(18, 10, 60)' && /radial-gradient/.test(finale.bgImage) && /linear-gradient/.test(finale.bgImage) && finale.overflow !== 'visible' &&
   finale.h2Text === 'Let’s turn your data into something useful.' && finale.h2Ends &&
-  finale.pillText === 'useful.' && finale.pillBg === 'rgb(240, 190, 79)' && finale.pillColor === 'rgb(15, 26, 46)' && finale.pillAnim === 'contact-pill' && finale.pillDisplay !== 'none',
+  finale.pillText === 'useful.' && finale.pillBg === 'rgb(224, 200, 255)' && finale.pillColor === 'rgb(18, 10, 46)' && finale.pillAnim === 'contact-pill' && finale.pillDisplay !== 'none',
   JSON.stringify({ bg: finale.bg, h2: finale.h2Text, pill: [finale.pillText, finale.pillBg, finale.pillColor, finale.pillAnim] }));
-check('contact finale: three decorative orbit rings spin behind the form card, which keeps its sapphire offset shadow',
+check('contact finale: three decorative orbit rings spin behind the form card, which keeps its violet-lit glass shadow',
   finale.orbitHidden === 'true' && finale.orbitPos === 'absolute' && finale.orbitDisplay !== 'none' && finale.orbitOverlapsContact &&
   finale.orbitSpans.map((s) => s.anim).join() === 'contact-spin,contact-spin-rev,contact-spin' && finale.orbitSpans.every((s) => s.iter === 'infinite') &&
-  finale.formBg === 'rgb(251, 249, 244)' && /rgb\(31, 63, 196\) 10px 10px 0px 0px/.test(finale.formShadow),
+  finale.formBg === 'rgb(14, 10, 27)' && /rgba\(124, 77, 255, 0.16\) 0px 0px 60px 0px/.test(finale.formShadow),
   JSON.stringify({ orbit: finale.orbitSpans, shadow: finale.formShadow }));
 check('hero deck parallax: at the bottom of the page the deck has drifted up by its full 34px',
   finale.deckHp === '1.000' && Math.abs(finale.deckM42 + 34) <= 1.5,
@@ -1611,6 +1611,30 @@ for (const w of widths) {
 check(`no horizontal page overflow at ${widths.length} widths from 320 to 1920`, overflow.length === 0, overflow.join(' ; '));
 check('hero headline never clips or spills at any audited width', h1Problems.length === 0, h1Problems.join(' ; '));
 
+await page.setViewportSize({ width: 320, height: 700 });
+await sleep(page, 240);
+const smallV5 = await page.evaluate(() => {
+  const wm = document.querySelector('.footer__wordmark');
+  const r = document.createRange(); r.selectNodeContents(wm);
+  const t = r.getBoundingClientRect(); const b = wm.getBoundingClientRect();
+  const hdr = document.querySelector('.site-header'); const hr = hdr.getBoundingClientRect(); const hs = getComputedStyle(hdr);
+  const panels = [...document.querySelectorAll('main > section, main + .site-footer')].map((el) => { const pr = el.getBoundingClientRect(); return { cls: el.className.split(' ')[0], l: Math.round(pr.left), r: Math.round(pr.right) }; });
+  return {
+    doc: document.documentElement.scrollWidth, iw: innerWidth,
+    wm: { textW: Math.round(t.width), boxW: Math.round(b.width), l: Math.round(t.left - b.left), r: Math.round(b.right - t.right), size: parseFloat(getComputedStyle(wm).fontSize) },
+    ghost: getComputedStyle(document.querySelector('.hero__ghost')).display,
+    header: { pos: hs.position, radius: hs.borderTopLeftRadius, l: Math.round(hr.left), r: Math.round(hr.right) },
+    panels,
+  };
+});
+check('320px: V5 footer wordmark stays on one line inside its panel, and the pill header and every inset panel keep ?8px canvas margins',
+  smallV5.wm.l >= 0 && smallV5.wm.r >= 0 && smallV5.wm.textW <= smallV5.wm.boxW && smallV5.ghost === 'none' &&
+  smallV5.panels.length === 14 && smallV5.panels.every((p) => p.l >= 8 && p.r <= smallV5.iw - 8) &&
+  smallV5.header.pos === 'fixed' && smallV5.header.radius === '999px' && smallV5.header.l >= 8 && smallV5.header.r <= smallV5.iw - 8 && smallV5.doc <= smallV5.iw,
+  JSON.stringify(smallV5));
+await page.setViewportSize({ width: 1440, height: 900 });
+await sleep(page, 140);
+
 /* =====================================================================
    MOBILE — compact layout, fonts, motion defaults, form flow
    ===================================================================== */
@@ -1687,8 +1711,8 @@ const mobileReel = await mpage.evaluate(() => {
     overflow: document.documentElement.scrollWidth > innerWidth,
   };
 });
-check('mobile 390: sticky header returns, hero deck hides, and the reel keeps both lanes moving inside a clipped window with 44px footer links',
-  mobileReel.headerPos === 'sticky' && mobileReel.headerRadius === '0px' && mobileReel.deckDisplay === 'none' &&
+check('mobile 390: floating pill header keeps the top bar, hero deck hides, and the reel keeps both lanes moving inside a clipped window with 44px footer links',
+  mobileReel.headerPos === 'fixed' && mobileReel.headerRadius === '999px' && mobileReel.deckDisplay === 'none' &&
   mobileReel.winOverflow === 'hidden' && mobileReel.winLeft >= 0 && mobileReel.winRight <= 390 &&
   mobileReel.laneA === 'reel-lane' && mobileReel.laneB === 'reel-lane' && mobileReel.posterW >= 230 && mobileReel.posterH >= 300 &&
   mobileReel.footHeights.length === 2 && mobileReel.footHeights.every((h) => h >= 44) && !mobileReel.overflow && mobileErrors.length === 0,
@@ -1752,6 +1776,416 @@ await mpage.screenshot({ path: path.join(OUT, 'mobile-390-full.png'), fullPage: 
 check('mobile 390: no console errors', mobileErrors.length === 0, mobileErrors.join(' | '));
 await mctx.close();
 
+
+/* =====================================================================
+   V3 OBSIDIAN SIGNAL ? living scene, pointer choreography, chapters
+   ===================================================================== */
+section('V3 Obsidian Signal ? scene, pointer choreography and accessible decor');
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+await sleep(page, 260);
+const v3Base = await page.evaluate(() => {
+  const scene = document.querySelector('.v3-scene');
+  const dust = document.querySelector('[data-dust]');
+  const aura = document.querySelector('[data-cursor-aura]');
+  const decor = [scene, dust, aura, ...document.querySelectorAll('.hero__decor, .hero__halo, .hero__ghost, .hero__side, .v3-scene__aurora, .v3-scene__rings, .v3-scene__stars, .v3-scene__grain, .v3-scene__vignette')];
+  return {
+    sceneBeforeHeader: !!(scene && scene.nextElementSibling && scene.nextElementSibling.classList.contains('v3-cursor') && scene.nextElementSibling.nextElementSibling.matches('header.site-header')),
+    scenePos: scene ? getComputedStyle(scene).position : '',
+    sceneHidden: scene ? scene.getAttribute('aria-hidden') : null,
+    sceneLayers: scene ? scene.querySelectorAll('.v3-scene__aurora, .v3-scene__rings, .v3-scene__stars, [data-dust], .v3-scene__grain, .v3-scene__vignette').length : 0,
+    dust: dust ? { tag: dust.tagName, w: dust.width, h: dust.height, hidden: !!dust.closest('[aria-hidden="true"]') } : null,
+    auraHidden: aura ? aura.getAttribute('aria-hidden') : null,
+    auraPos: aura ? getComputedStyle(aura).position : '',
+    nonHiddenDecor: decor.filter((el) => !el.closest('[aria-hidden="true"]')).map((el) => el.className),
+    focusableDecor: decor.filter((el) => el.matches('a, button, input, select, textarea, [tabindex]') || el.querySelector('a, button, input, select, textarea, [tabindex]')).length,
+    chapter: scene ? scene.dataset.chapter : '',
+    scrollVar: scene ? scene.style.getPropertyValue('--scroll') : '',
+    accentFont: getComputedStyle(document.querySelector('.hero__title .line--accent')).fontFamily,
+    serifLoaded: [...document.fonts].some((f) => /Instrument Serif/i.test(f.family) && f.style === 'italic' && f.status === 'loaded'),
+    heroDeck: getComputedStyle(document.querySelector('.hero__deck')).display,
+  };
+});
+check('V5 scene: fixed aria-hidden violet backdrop before the header with eight non-interactive decor layers (auroras, rings, stars, dust, grain, vignette) and a sized dust canvas',
+  v3Base.sceneBeforeHeader && v3Base.scenePos === 'fixed' && v3Base.sceneHidden === 'true' && v3Base.sceneLayers === 8 && v3Base.dust && v3Base.dust.tag === 'CANVAS' && v3Base.dust.w >= 1200 && v3Base.dust.h >= 700 && v3Base.dust.hidden === true &&
+  v3Base.auraHidden === 'true' && v3Base.auraPos === 'fixed' && v3Base.nonHiddenDecor.length === 0 && v3Base.focusableDecor === 0 && v3Base.heroDeck !== 'none',
+  JSON.stringify(v3Base));
+check('V3 type: hero accent line renders in the loaded italic Instrument Serif with the live chapter variable set',
+  /Instrument Serif/i.test(v3Base.accentFont) && v3Base.serifLoaded && v3Base.chapter === 'work' && parseFloat(v3Base.scrollVar) >= 0, JSON.stringify({ accentFont: v3Base.accentFont, serifLoaded: v3Base.serifLoaded, chapter: v3Base.chapter, scrollVar: v3Base.scrollVar }));
+
+const heroBox = await page.evaluate(() => {
+  const r = document.querySelector('.hero__wrap').getBoundingClientRect();
+  return { x: r.left + r.width * 0.24, y: Math.max(80, r.top + Math.min(r.height * 0.4, 300)) };
+});
+await page.mouse.move(heroBox.x, heroBox.y);
+await sleep(page, 140);
+const v3Pointer = await page.evaluate(() => {
+  const deck = document.querySelector('.hero__deck');
+  const aura = document.querySelector('[data-cursor-aura]');
+  const ds = getComputedStyle(deck);
+  const btn = document.querySelector('.btn--header');
+  return {
+    dx: deck.style.getPropertyValue('--dx'), dy: deck.style.getPropertyValue('--dy'),
+    transform: ds.transform, rotate: ds.rotate,
+    auraVisible: aura.classList.contains('is-visible'), auraOn: aura.classList.contains('is-on'), auraTransform: aura.style.transform,
+    btnHover: btn.matches(':hover'),
+  };
+});
+check('V3 pointer: hero deck tilts in 3D through its composited transform while the aura follows the pointer',
+  parseFloat(v3Pointer.dx) < -0.2 && Math.abs(parseFloat(v3Pointer.dy)) > 0.2 && /^matrix3d\(/.test(v3Pointer.transform) && v3Pointer.rotate === 'none' && v3Pointer.auraVisible && v3Pointer.auraOn && /translate3d\(/.test(v3Pointer.auraTransform),
+  JSON.stringify(v3Pointer));
+
+const btnBox = await page.evaluate(() => {
+  const r = document.querySelector('.btn--header').getBoundingClientRect();
+  return { x: r.left + r.width * 0.82, y: r.top + r.height * 0.72 };
+});
+await page.mouse.move(btnBox.x, btnBox.y);
+await sleep(page, 120);
+const v3Magnet = await page.evaluate(() => {
+  const btn = document.querySelector('.btn--header');
+  const cs = getComputedStyle(btn);
+  return { mx: btn.style.getPropertyValue('--mag-x'), my: btn.style.getPropertyValue('--mag-y'), translate: cs.translate, x: btn.getBoundingClientRect().left };
+});
+check('V3 magnetic buttons: pointer position writes --mag-x/--mag-y, capped at 5px/4px, and translates the button',
+  parseFloat(v3Magnet.mx) > 1 && parseFloat(v3Magnet.mx) <= 5 && parseFloat(v3Magnet.my) > 1 && parseFloat(v3Magnet.my) <= 4 && /px/.test(v3Magnet.translate),
+  JSON.stringify(v3Magnet));
+await page.mouse.move(12, 420);
+await sleep(page, 520);
+const v3Reset = await page.evaluate(() => {
+  const deck = document.querySelector('.hero__deck');
+  const btn = document.querySelector('.btn--header');
+  return { dx: deck.style.getPropertyValue('--dx'), dy: deck.style.getPropertyValue('--dy'), mx: btn.style.getPropertyValue('--mag-x'), my: btn.style.getPropertyValue('--mag-y'), translate: getComputedStyle(btn).translate };
+});
+check('V3 pointer: leaving the hero and button clears tilt and magnet variables',
+  v3Reset.dx === '' && v3Reset.dy === '' && v3Reset.mx === '' && v3Reset.my === '' && (v3Reset.translate === 'none' || v3Reset.translate === '0px'), JSON.stringify(v3Reset));
+
+const sceneAt = async (sel) => {
+  await page.evaluate((s) => { const el = document.querySelector(s); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: 'instant' }); }, sel);
+  await sleep(page, 240);
+  return page.evaluate(() => { const s = document.querySelector('.v3-scene'); return { chapter: s.dataset.chapter, scrollVar: s.style.getPropertyValue('--scroll'), top: window.scrollY }; });
+};
+const sceneSignal = await sceneAt('#signal');
+const sceneContact = await sceneAt('#contact');
+const sceneWork = await sceneAt('#work');
+check('V3 chapters: the fixed scene switches data-chapter and writes --scroll as sections enter view',
+  sceneSignal.chapter === 'signal' && parseFloat(sceneSignal.scrollVar) > 0.5 && sceneContact.chapter === 'contact' && parseFloat(sceneContact.scrollVar) > parseFloat(sceneSignal.scrollVar) &&
+  (sceneWork.chapter === 'work' || sceneWork.chapter === 'signal') && parseFloat(sceneWork.scrollVar) >= 0,
+  JSON.stringify({ signal: sceneSignal, contact: sceneContact, work: sceneWork }));
+
+
+/* ---------- V5 "SUPERCONSCIOUS" theme layer ---------- */
+section('V5 Superconscious ? violet canvas, inset panels, rosette and footer wordmark');
+const v5 = await page.evaluate(() => {
+  const cs = (sel, pseudo = null) => { const el = document.querySelector(sel); return el ? getComputedStyle(el, pseudo) : null; };
+  const panels = [...document.querySelectorAll('main > section, main + .site-footer')];
+  const panelInfo = panels.map((el) => {
+    const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+    return { cls: el.className.split(' ')[0], l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), radius: parseFloat(s.borderTopLeftRadius), overflow: s.overflowX, border: s.borderTopColor };
+  });
+  const marks = [...document.querySelectorAll('.brand__mark')];
+  const wm = document.querySelector('.footer__wordmark');
+  const wmr = document.createRange(); wmr.selectNodeContents(wm);
+  const wmText = wmr.getBoundingClientRect(); const wmBox = wm.getBoundingClientRect(); const wcs = getComputedStyle(wm);
+  const scene = document.querySelector('.v3-scene');
+  const fav = document.querySelector('link[rel="icon"]')?.getAttribute('href') || '';
+  const hdr = document.querySelector('.site-header');
+  return {
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    panels: panelInfo,
+    header: { pos: cs('.site-header').position, top: Math.round(hdr.getBoundingClientRect().top), radius: cs('.site-header').borderTopLeftRadius, backdrop: cs('.site-header').backdropFilter || cs('.site-header').webkitBackdropFilter, bg: cs('.site-header').backgroundColor },
+    markCount: marks.length,
+    rosetteEllipses: marks.map((m) => m.querySelectorAll('svg ellipse').length),
+    rosetteDots: marks.map((m) => m.querySelectorAll('svg circle').length),
+    markRadius: cs('.brand__mark').borderTopLeftRadius,
+    markColor: cs('.brand__mark').color,
+    markBg: cs('.brand__mark').backgroundImage,
+    favicon: { prefix: fav.slice(0, 26), ellipses: (fav.match(/ellipse/g) || []).length, disc: /%234B24CC|#4B24CC/i.test(fav) || /fill='%234B24CC'/.test(fav) },
+    sceneBg: cs('.v3-scene').backgroundImage,
+    sceneLayers: scene.children.length,
+    ringsAnim: cs('.v3-scene__rings').animationName,
+    ringsBg: cs('.v3-scene__rings').backgroundImage,
+    waveA: { name: cs('.hero__decor', '::before').animationName, bg: cs('.hero__decor', '::before').backgroundImage, mask: cs('.hero__decor', '::before').maskImage },
+    waveB: { name: cs('.hero__decor', '::after').animationName, bg: cs('.hero__decor', '::after').backgroundImage },
+    halo: { bg: cs('.hero__halo').backgroundImage, mask: cs('.hero__halo').maskImage, opacity: parseFloat(cs('.hero__halo').opacity), display: cs('.hero__halo').display },
+    heroBg: cs('.hero').backgroundImage,
+    heroColor: cs('.hero').color,
+    heroTitle: { font: cs('.hero__title').fontFamily, weight: cs('.hero__title').fontWeight, stretch: cs('.hero__title').fontStretch, color: cs('.hero__title').color, size: parseFloat(cs('.hero__title').fontSize) },
+    accent: { font: cs('.hero__title .line--accent').fontFamily, style: cs('.hero__title .line--accent').fontStyle, bg: cs('.hero__title .line--accent').backgroundImage },
+    buttons: {
+      header: [cs('.btn--header').backgroundColor, cs('.btn--header').color],
+      cobalt: [cs('.btn--cobalt').backgroundColor, cs('.btn--cobalt').color],
+      lime: [cs('.btn--lime').backgroundImage, cs('.btn--lime').color],
+      ghost: [cs('.btn--ghost').backgroundColor, cs('.btn--ghost').color],
+    },
+    tiles: {
+      sql: [cs('.hero__tile--sql').backgroundImage, cs('.hero__tile--sql').color],
+      rag: [cs('.hero__tile--rag').backgroundImage, cs('.hero__tile--rag').color],
+      work: [cs('.k-tile--work').backgroundColor, cs('.k-tile--work').color],
+      signal: [cs('.k-tile--signal').backgroundColor, cs('.k-tile--signal').color],
+    },
+    sheets: {
+      toolkit: [cs('.sheet--toolkit').backgroundColor, cs('.sheet--toolkit').color, cs('.sheet--toolkit .sheet__title').color],
+      builds: [cs('.sheet--builds').backgroundColor, cs('.sheet--builds').color],
+      contact: cs('.sheet--contact .sheet__text').color,
+    },
+    contact: { bg: cs('.contact').backgroundColor, img: cs('.contact').backgroundImage },
+    footer: { bg: cs('.site-footer').backgroundColor, img: cs('.site-footer').backgroundImage },
+    wordmark: {
+      text: wm.textContent.trim(), hidden: wm.getAttribute('aria-hidden'), font: wcs.fontFamily, weight: wcs.fontWeight, transform: wcs.textTransform, whiteSpace: wcs.whiteSpace,
+      bg: wcs.backgroundImage, fill: wcs.webkitTextFillColor, textW: Math.round(wmText.width), boxW: Math.round(wmBox.width), l: Math.round(wmText.left - wmBox.left), r: Math.round(wmBox.right - wmText.right), inFooter: !!wm.closest('.site-footer'),
+    },
+  };
+});
+const v5PanelNames = 'hero,work,gesture-band,cieverse-band,more,reel,kinetic,frames,stack,vault,signal,about,contact,site-footer';
+check('V5 canvas: near-black body under a fixed violet ringed backdrop (8 layers, animated ripple rings)',
+  v5.bodyBg === 'rgb(5, 4, 11)' && /radial-gradient/.test(v5.sceneBg) && /linear-gradient/.test(v5.sceneBg) && /rgba\(139, 92, 255/.test(v5.sceneBg) &&
+  v5.sceneLayers === 8 && v5.ringsAnim === 'v5-rings' && /repeating-radial-gradient/.test(v5.ringsBg),
+  JSON.stringify({ bodyBg: v5.bodyBg, layers: v5.sceneLayers, ringsAnim: v5.ringsAnim, sceneBg: v5.sceneBg.slice(0, 90) }));
+check('V5 panels: all 14 top-level sections and the footer are inset, rounded, hairline-edged glass panels',
+  v5.panels.map((p) => p.cls).join() === v5PanelNames && v5.panels.length === 14 &&
+  v5.panels.every((p) => p.radius >= 22 && (p.overflow === 'clip' || p.overflow === 'hidden') && /^rgba\(\d+, \d+, 255, 0\.\d+\)$/.test(p.border) && parseFloat(p.border.split(', ')[3]) >= 0.14 && p.l >= 22 && p.r <= 1418 && p.w <= 1560) &&
+  new Set(v5.panels.map((p) => `${p.l}:${p.r}:${p.w}`)).size === 1,
+  JSON.stringify(v5.panels));
+check('V5 header: floating dark-violet glass pill fixed at the top on every width, with blur and lilac border',
+  v5.header.pos === 'fixed' && v5.header.top === 14 && v5.header.radius === '999px' && /blur\(/.test(v5.header.backdrop) && /^rgba\((22, 13, 56|11, 8, 27)/.test(v5.header.bg),
+  JSON.stringify(v5.header));
+check('V5 rosette: header and footer brand marks are violet gradient discs holding the three-ellipse rosette, and the favicon repeats it on a violet disc',
+  v5.markCount === 2 && v5.rosetteEllipses.join() === '3,3' && v5.rosetteDots.every((n) => n >= 1) && v5.markRadius === '50%' && v5.markColor === 'rgb(248, 245, 255)' && /radial-gradient/.test(v5.markBg) &&
+  v5.favicon.prefix.startsWith('data:image/svg+xml') && v5.favicon.ellipses === 3 && v5.favicon.disc,
+  JSON.stringify({ marks: v5.markCount, ellipses: v5.rosetteEllipses, dots: v5.rosetteDots, radius: v5.markRadius, favicon: v5.favicon }));
+check('V5 hero: vivid violet radial-lit panel with two animated moir? wave fields and a dotted-ring halo echoing the reference',
+  /radial-gradient/.test(v5.heroBg) && /linear-gradient/.test(v5.heroBg) && /rgba\(176, 148, 255, 0.62\)/.test(v5.heroBg) && v5.heroColor === 'rgb(248, 245, 255)' &&
+  v5.waveA.name === 'v5-wave-a' && /repeating-radial-gradient/.test(v5.waveA.bg) && /radial-gradient/.test(v5.waveA.mask) &&
+  v5.waveB.name === 'v5-wave-b' && /repeating-radial-gradient/.test(v5.waveB.bg) &&
+  v5.halo.display !== 'none' && v5.halo.opacity > 0.2 && /radial-gradient/.test(v5.halo.bg) && /radial-gradient/.test(v5.halo.mask),
+  JSON.stringify({ heroBg: v5.heroBg.slice(0, 100), waveA: v5.waveA.name, waveB: v5.waveB.name, halo: v5.halo.opacity }));
+check('V5 type: Instrument Sans tight grotesque headings at weight 700 / 100% stretch, italic Instrument Serif accent with a lighter gradient',
+  /^"Instrument Sans"/.test(v5.heroTitle.font) && v5.heroTitle.weight === '700' && v5.heroTitle.stretch === '100%' && v5.heroTitle.color === 'rgb(255, 255, 255)' && v5.heroTitle.size >= 130 &&
+  /Instrument Serif/.test(v5.accent.font) && v5.accent.style === 'italic' && /linear-gradient/.test(v5.accent.bg) && /rgb\(255, 255, 255\)/.test(v5.accent.bg) && /rgb\(217, 196, 255\)/.test(v5.accent.bg),
+  JSON.stringify({ title: v5.heroTitle, accent: v5.accent }));
+check('V5 actions: white-pill header and cobalt buttons with dark ink text, pastel-lilac lime buttons, ghost glass with white text',
+  v5.buttons.header.join() === 'rgb(248, 245, 255),rgb(20, 11, 51)' && v5.buttons.cobalt.join() === 'rgb(248, 245, 255),rgb(20, 11, 51)' &&
+  /linear-gradient/.test(v5.buttons.lime[0]) && /rgb\(224, 200, 255\)/.test(v5.buttons.lime[0]) && v5.buttons.lime[1] === 'rgb(23, 12, 61)' &&
+  v5.buttons.ghost[1] === 'rgb(248, 245, 255)' && /rgba\(12, 7, 34/.test(v5.buttons.ghost[0]),
+  JSON.stringify(v5.buttons));
+check('V5 tonal tiles & sheets: lilac and white hero tiles, violet RAG tile, violet work/toolkit panels with white text, lilac builds/signal panels with ink text',
+  /linear-gradient/.test(v5.tiles.sql[0]) && /rgb\(224, 200, 255\)/.test(v5.tiles.sql[0]) && v5.tiles.sql[1] === 'rgb(23, 12, 61)' &&
+  /linear-gradient/.test(v5.tiles.rag[0]) && /rgb\(108, 59, 255\)|rgb\(59, 31, 184\)|rgb\(85, 39, 216\)/.test(v5.tiles.rag[0]) && v5.tiles.rag[1] === 'rgb(248, 245, 255)' &&
+  v5.tiles.work.join() === 'rgb(75, 36, 204),rgb(248, 245, 255)' && v5.tiles.signal.join() === 'rgb(224, 200, 255),rgb(23, 12, 61)' &&
+  v5.sheets.toolkit.join() === 'rgb(75, 36, 204),rgb(248, 245, 255),rgb(248, 245, 255)' && v5.sheets.builds.join() === 'rgb(224, 200, 255),rgb(23, 12, 61)' && v5.sheets.contact === 'rgb(243, 238, 255)',
+  JSON.stringify({ work: v5.tiles.work, signal: v5.tiles.signal, toolkit: v5.sheets.toolkit, builds: v5.sheets.builds, contactText: v5.sheets.contact }));
+check('V5 contact & footer: deep indigo?violet contact panel and an indigo?violet glow footer band',
+  v5.contact.bg === 'rgb(18, 10, 60)' && /radial-gradient/.test(v5.contact.img) && /linear-gradient/.test(v5.contact.img) &&
+  v5.footer.bg === 'rgb(7, 5, 15)' && /radial-gradient/.test(v5.footer.img) && /linear-gradient/.test(v5.footer.img),
+  JSON.stringify({ contactBg: v5.contact.bg, footerBg: v5.footer.bg }));
+check('V5 footer wordmark: decorative aria-hidden "Manikanta" in uppercase Instrument Sans 700, white?lavender gradient clipped to text, one line inside the footer panel',
+  v5.wordmark.text === 'Manikanta' && v5.wordmark.hidden === 'true' && /^"Instrument Sans"/.test(v5.wordmark.font) && v5.wordmark.weight === '700' && v5.wordmark.transform === 'uppercase' && v5.wordmark.whiteSpace === 'nowrap' &&
+  /linear-gradient/.test(v5.wordmark.bg) && /rgb\(255, 255, 255\)/.test(v5.wordmark.bg) && /rgb\(159, 134, 255\)/.test(v5.wordmark.bg) && v5.wordmark.fill === 'rgba(0, 0, 0, 0)' &&
+  v5.wordmark.inFooter && v5.wordmark.textW <= v5.wordmark.boxW && v5.wordmark.l >= 0 && v5.wordmark.r >= 0,
+  JSON.stringify(v5.wordmark));
+
+/* ---------- V6 "DATA, EXPRESSED" presentation layer ---------- */
+section('V6 Data, Expressed — ticker, stat micro-charts, PR sliding window, glance cards and meters');
+await page.evaluate(() => {
+  const el = document.querySelector('#signal');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 10, behavior: 'instant' });
+});
+await sleep(page, 1300);
+const v6Signal = await page.evaluate(() => {
+  const q = (s, r = document) => r.querySelector(s);
+  const sig = q('#signal');
+  const ticker = q('.ticker--signal');
+  const track = q('.ticker--signal .ticker__track');
+  const groups = [...ticker.querySelectorAll('.ticker__group')];
+  const items = [...groups[0].querySelectorAll('.ticker__item')].map((i) => i.textContent.replace(/\s+/g, ' ').trim());
+  const tcs = getComputedStyle(track);
+  const ics = getComputedStyle(groups[0].querySelector('.ticker__item'));
+  const dcs = getComputedStyle(groups[0].querySelector('.ticker__dot'));
+  const stats = q('.signal-stats');
+  const statEls = [...stats.querySelectorAll('.signal-stat')];
+  const viz = statEls.map((s) => {
+    const v = q('.signal-stat__viz', s);
+    const vr = v.getBoundingClientRect();
+    const kids = [...v.children].map((c) => ({ w: c.getBoundingClientRect().width, tf: getComputedStyle(c).transform }));
+    return {
+      cls: v.className.replace('signal-stat__viz ', ''),
+      pct: kids.map((k) => Math.round((k.w / vr.width) * 1000) / 10),
+      tf: kids.map((k) => k.tf),
+      before: getComputedStyle(s, '::before').content,
+      opacity: parseFloat(getComputedStyle(v).opacity),
+      bgSize: getComputedStyle(v).backgroundSize,
+    };
+  });
+  return {
+    ticker: {
+      firstChild: sig.firstElementChild === ticker, hidden: ticker.getAttribute('aria-hidden'), beforeWrap: ticker.nextElementSibling === q('.wrap', sig),
+      gapTop: Math.round(ticker.getBoundingClientRect().top - sig.getBoundingClientRect().top),
+      groups: groups.length, items, same: groups[0].textContent === groups[1].textContent,
+      anim: tcs.animationName, dur: parseFloat(tcs.animationDuration), iter: tcs.animationIterationCount,
+      font: ics.fontFamily, transform: ics.textTransform, ls: parseFloat(ics.letterSpacing), dotRot: dcs.transform, dotBg: dcs.backgroundImage,
+      revealInside: ticker.querySelectorAll('[data-reveal]').length,
+    },
+    stats: {
+      reveal: stats.classList.contains('is-revealed'),
+      counters: [...stats.querySelectorAll('[data-count-to]')].map((e) => e.dataset.countTo),
+      viz,
+    },
+  };
+});
+const expectedTicker = ['27 public repos', '7 open PRs upstream', '134 LeetCode solved', '360 CodeChef solved', '340 contributions', '81 active days', '25-day streak', '22 original repos', '5 working forks', '4 stars earned', '5 followers', 'snapshot · 26 Dec 2026'];
+const tk = v6Signal.ticker;
+check('V6 ticker: an aria-hidden scrolling readout opens the Signal panel with 12 real snapshot facts duplicated for a seamless loop',
+  tk.firstChild && tk.hidden === 'true' && tk.beforeWrap && tk.gapTop >= 56 && tk.groups === 2 && tk.same && tk.items.join(' | ') === expectedTicker.join(' | ') &&
+  tk.anim === 'ticker-scroll' && tk.dur === 56 && tk.iter === 'infinite' && /JetBrains Mono/.test(tk.font) && tk.transform === 'uppercase' && tk.ls >= 1 &&
+  /^matrix\(0\.707/.test(tk.dotRot) && /linear-gradient/.test(tk.dotBg) && tk.revealInside === 0,
+  JSON.stringify({ hidden: tk.hidden, gap: tk.gapTop, items: tk.items.length, anim: tk.anim, dur: tk.dur, dot: tk.dotRot }));
+const v6Viz = v6Signal.stats.viz;
+const tfUp = (list) => list.every((t) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)');
+check('V6 stat deck: numbered cards carry decorative micro-charts drawn from the real splits (22/5 repos, 7 PRs by org, 86/39/9 difficulty, 25 streak ticks)',
+  v6Signal.stats.reveal && v6Signal.stats.counters.join() === '27,7,134,360' && v6Viz.length === 4 &&
+  v6Viz[0].cls === 'signal-stat__viz--split' && v6Viz[0].pct.length === 2 && v6Viz[0].pct[0] >= 76 && v6Viz[0].pct[0] <= 84 && v6Viz[0].pct[1] >= 15 && v6Viz[0].pct[1] <= 21 && tfUp(v6Viz[0].tf) &&
+  v6Viz[1].cls === 'signal-stat__viz--pr' && v6Viz[1].pct.length === 3 && v6Viz[1].pct[2] >= 64 && v6Viz[1].pct[2] <= 70 && v6Viz[1].pct[0] <= 16 && tfUp(v6Viz[1].tf) &&
+  v6Viz[2].cls === 'signal-stat__viz--lc' && v6Viz[2].pct.length === 3 && v6Viz[2].pct[0] >= 60 && v6Viz[2].pct[0] <= 65 && v6Viz[2].pct[1] >= 26 && v6Viz[2].pct[1] <= 30 && v6Viz[2].pct[2] <= 8 && tfUp(v6Viz[2].tf) &&
+  v6Viz[3].cls === 'signal-stat__viz--streak' && v6Viz[3].opacity === 1 && /%/.test(v6Viz[3].bgSize) &&
+  v6Viz.every((v) => /counter\(stat\)/.test(v.before) && /\/ 04/.test(v.before)),
+  JSON.stringify(v6Viz.map((v) => ({ cls: v.cls, pct: v.pct, opacity: v.opacity, before: v.before }))));
+
+await page.evaluate(() => {
+  const el = document.querySelector('.dispatch');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'instant' });
+});
+await sleep(page, 500);
+const v6PullsBase = await page.evaluate(() => {
+  const q = (s) => document.querySelector(s);
+  const track = q('[data-pull-track]');
+  const cs = getComputedStyle(track);
+  const cards = [...track.querySelectorAll('.pull')];
+  const tr = track.getBoundingClientRect();
+  const vis = (c) => { const r = c.getBoundingClientRect(); return r.right > tr.left + 6 && r.left < tr.right - 6; };
+  const link = cards[0].querySelector('.pull__link');
+  const lcs = getComputedStyle(link);
+  const btn = q('[data-pull-next]').getBoundingClientRect();
+  const prev = q('[data-pull-prev]').getBoundingClientRect();
+  const m = cards[0].querySelector('.pull__meta').getBoundingClientRect();
+  return {
+    tag: track.tagName, tabindex: track.getAttribute('tabindex'), label: track.getAttribute('aria-label'),
+    display: cs.display, overflowX: cs.overflowX, snap: cs.scrollSnapType, snapAlign: getComputedStyle(cards[0]).scrollSnapAlign,
+    count: cards.length, cardW: Math.round(cards[0].getBoundingClientRect().width), clientW: track.clientWidth, scrollW: track.scrollWidth,
+    visible: cards.filter(vis).length, scrollLeft: track.scrollLeft,
+    linkDisplay: lcs.display, linkDir: lcs.flexDirection, radius: parseFloat(lcs.borderTopLeftRadius), bg: lcs.backgroundColor,
+    prLabel: getComputedStyle(link, '::before').content, prLabel7: getComputedStyle(cards[6].querySelector('.pull__link'), '::before').content,
+    metaGap: Math.round(link.getBoundingClientRect().bottom - m.bottom),
+    uiDisplay: getComputedStyle(q('[data-pull-ui]')).display, prevDisabled: q('[data-pull-prev]').disabled, nextDisabled: q('[data-pull-next]').disabled,
+    countText: q('.pulls__count').textContent.replace(/\s+/g, ''), current: q('[data-pull-current]').textContent.trim(),
+    btnSize: `${Math.round(btn.width)}x${Math.round(btn.height)}/${Math.round(prev.width)}x${Math.round(prev.height)}`,
+    thumb: q('[data-pull-thumb]').style.width,
+  };
+});
+check('V6 PR window: dispatches become a keyboard-focusable, scroll-snapped card carousel showing a two-card window with pager and 44px arrows',
+  v6PullsBase.tag === 'OL' && v6PullsBase.tabindex === '0' && /seven open pull requests/i.test(v6PullsBase.label || '') &&
+  v6PullsBase.display === 'flex' && v6PullsBase.overflowX === 'auto' && /x mandatory/.test(v6PullsBase.snap) && v6PullsBase.snapAlign === 'start' &&
+  v6PullsBase.count === 7 && v6PullsBase.scrollW > v6PullsBase.clientW && v6PullsBase.visible === 2 && v6PullsBase.cardW >= 500 && v6PullsBase.scrollLeft === 0 &&
+  v6PullsBase.linkDisplay === 'flex' && v6PullsBase.linkDir === 'column' && v6PullsBase.radius === 22 && v6PullsBase.bg === 'rgb(14, 10, 27)' &&
+  /^"PR " counter\(pull/.test(v6PullsBase.prLabel) && v6PullsBase.prLabel7 === v6PullsBase.prLabel && v6PullsBase.metaGap >= 16 && v6PullsBase.metaGap <= 30 &&
+  v6PullsBase.uiDisplay === 'flex' && v6PullsBase.prevDisabled && !v6PullsBase.nextDisabled && v6PullsBase.btnSize === '44x44/44x44' &&
+  v6PullsBase.countText === '01–02/07' && parseFloat(v6PullsBase.thumb) > 20 && parseFloat(v6PullsBase.thumb) < 35,
+  JSON.stringify(v6PullsBase));
+
+const pullState = () => page.evaluate(() => {
+  const q = (s) => document.querySelector(s);
+  const track = q('[data-pull-track]');
+  return {
+    left: Math.round(track.scrollLeft), max: Math.round(track.scrollWidth - track.clientWidth),
+    current: q('[data-pull-current]').textContent.trim(),
+    prev: q('[data-pull-prev]').disabled, next: q('[data-pull-next]').disabled,
+    thumbLeft: q('[data-pull-thumb]').style.left, thumbW: q('[data-pull-thumb]').style.width,
+    focus: document.activeElement === track,
+  };
+});
+const ps0 = await pullState();
+await page.click('[data-pull-next]');
+await sleep(page, 750);
+const ps1 = await pullState();
+await page.click('[data-pull-next]');
+await sleep(page, 750);
+const ps2 = await pullState();
+await page.focus('[data-pull-track]');
+await page.keyboard.press('End');
+await sleep(page, 950);
+const psEnd = await pullState();
+await page.keyboard.press('ArrowLeft');
+await sleep(page, 900);
+const psLeft = await pullState();
+await page.keyboard.press('Home');
+await sleep(page, 1300);
+const psHome = await pullState();
+check('V6 PR window controls: arrow buttons and Arrow/Home/End keys slide one card at a time, update the range pager and disable at both ends',
+  ps0.left === 0 && ps0.prev && !ps0.next && ps0.current === '01–02' &&
+  ps1.left > 400 && ps1.current === '02–03' && !ps1.prev && !ps1.next && parseFloat(ps1.thumbLeft) > 5 &&
+  Math.abs((ps2.left - ps1.left) - ps1.left) <= 10 && ps2.current === '03–04' && ps2.left < ps2.max &&
+  psEnd.focus && psEnd.left >= psEnd.max - 8 && psEnd.next && !psEnd.prev && psEnd.current === '06–07' &&
+  psLeft.left < psEnd.left && psLeft.current === '05–06' && !psLeft.next &&
+  psHome.left <= 12 && psHome.prev && psHome.current === '01–02' && parseFloat(psHome.thumbLeft) <= 1.5,
+  JSON.stringify({ ps0, ps1, ps2, psEnd, psLeft, psHome }));
+
+await page.evaluate(() => {
+  const el = document.querySelector('.about__grid');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'instant' });
+});
+await sleep(page, 450);
+const v6Cards = await page.evaluate(() => {
+  const q = (s, r = document) => r.querySelector(s);
+  const glance = q('.glance');
+  const tiles = [...glance.querySelectorAll('dl > div')];
+  const gcs = getComputedStyle(glance);
+  const dl = getComputedStyle(q('.glance dl'));
+  const t0 = getComputedStyle(tiles[0]);
+  const dt = getComputedStyle(tiles[0].querySelector('dt'));
+  const bar = q('.bars__num');
+  const bcs = getComputedStyle(bar);
+  const figs = [...document.querySelectorAll('.sheet--contact .sheet__figures li')].map((li) => ({
+    label: li.querySelector('span').textContent.trim(),
+    fill: parseFloat(getComputedStyle(li, '::before').width),
+    track: parseFloat(getComputedStyle(li, '::after').width),
+    content: getComputedStyle(li, '::before').content,
+    bg: getComputedStyle(li, '::before').backgroundImage,
+  }));
+  const cards = [...document.querySelectorAll('.repo-grid .repo')];
+  return {
+    glance: {
+      radius: parseFloat(gcs.borderTopLeftRadius), pad: parseFloat(gcs.paddingTop),
+      display: dl.display, cols: dl.gridTemplateColumns.split(' ').length, gap: parseFloat(dl.columnGap),
+      tiles: tiles.length, flexDir: t0.flexDirection, tileRadius: parseFloat(t0.borderTopLeftRadius), tileBg: t0.backgroundColor,
+      dtFont: dt.fontFamily, dtTransform: dt.textTransform, dtColor: dt.color, dd: getComputedStyle(tiles[0].querySelector('dd')).fontSize,
+    },
+    proof: {
+      radius: parseFloat(bcs.borderTopLeftRadius), border: bcs.borderTopColor, bg: bcs.backgroundColor,
+      variant: bcs.fontVariantNumeric, cols: getComputedStyle(q('.bars li')).gridTemplateColumns.split(' ').length,
+    },
+    figs,
+    repos: {
+      first: getComputedStyle(cards[0].querySelector('.repo-card__top'), '::after').content,
+      last: getComputedStyle(cards[cards.length - 1].querySelector('.repo-card__top'), '::after').content,
+      count: cards.length, font: getComputedStyle(cards[0].querySelector('.repo-card__top'), '::after').fontFamily,
+      reset: getComputedStyle(q('.repo-grid')).counterReset, increment: getComputedStyle(cards[0]).counterIncrement,
+    },
+  };
+});
+const figW = v6Cards.figs.map((f) => f.fill);
+const figOK = v6Cards.figs.length === 4 && v6Cards.figs.every((f) => f.content !== 'none' && /linear-gradient/.test(f.bg)) &&
+  Math.abs(figW[0] / figW[1] - 0.372) <= 0.02 && Math.abs(figW[3] / figW[1] - 0.944) <= 0.02 && figW[2] <= 12 && figW[2] >= 6 && Math.abs(figW[1] - v6Cards.figs[1].track) <= 1;
+check('V6 cards & meters: "At a glance" becomes a 2-column tile grid, proof bars end in pill values, snapshot figures get scaled meters and repo cards carry a running index',
+  v6Cards.glance.radius === 24 && v6Cards.glance.pad === 18 && v6Cards.glance.display === 'grid' && v6Cards.glance.cols === 2 && v6Cards.glance.gap === 8 &&
+  v6Cards.glance.tiles === 8 && v6Cards.glance.flexDir === 'column' && v6Cards.glance.tileRadius === 14 && /rgba\(238, 230, 255/.test(v6Cards.glance.tileBg) &&
+  /JetBrains Mono/.test(v6Cards.glance.dtFont) && v6Cards.glance.dtTransform === 'uppercase' && v6Cards.glance.dtColor === 'rgb(224, 200, 255)' && v6Cards.glance.dd === '13.5px' &&
+  v6Cards.proof.radius === 999 && /rgba\(224, 200, 255/.test(v6Cards.proof.border) && /rgba\(224, 200, 255/.test(v6Cards.proof.bg) &&
+  /tabular-nums/.test(v6Cards.proof.variant) && v6Cards.proof.cols === 3 && figOK &&
+  v6Cards.repos.count === 25 && /^counter\(repo/.test(v6Cards.repos.first) && v6Cards.repos.last === v6Cards.repos.first &&
+  /^repo 0\b/.test(v6Cards.repos.reset) && /^repo 1\b/.test(v6Cards.repos.increment) && /JetBrains Mono/.test(v6Cards.repos.font),
+  JSON.stringify({ glance: v6Cards.glance, proof: v6Cards.proof, figs: v6Cards.figs, repos: v6Cards.repos }));
+
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+await sleep(page, 160);
+
 /* =====================================================================
    REDUCED MOTION
    ===================================================================== */
@@ -1770,6 +2204,30 @@ const rmBase = await rmpage.evaluate(() => ({
   bodyScrollBehavior: getComputedStyle(document.body).scrollBehavior,
 }));
 check('reduced motion: smooth scrolling is disabled', rmBase.scrollBehavior === 'auto' && rmBase.bodyScrollBehavior === 'auto', JSON.stringify(rmBase));
+
+const rmV3 = await rmpage.evaluate(() => {
+  const scene = document.querySelector('.v3-scene');
+  const aura = document.querySelector('[data-cursor-aura]');
+  const step = (sel) => { const cs = getComputedStyle(document.querySelector(sel)); return { name: cs.animationName, duration: cs.animationDuration, transform: cs.transform }; };
+  return {
+    chapter: scene.dataset.chapter || '', scrollVar: scene.style.getPropertyValue('--scroll'), scenePos: getComputedStyle(scene).position,
+    dustHidden: !!document.querySelector('[data-dust]').closest('[aria-hidden="true"]'),
+    auraDisplay: getComputedStyle(aura).display, auraOpacity: getComputedStyle(aura).opacity,
+    dot: step('.h1-dot'), aurora: step('.v3-scene__aurora'), stars: step('.v3-scene__stars'), grid: step('.v3-scene__rings'),
+    ringsOpacity: getComputedStyle(document.querySelector('.v3-scene__rings')).opacity,
+    waveA: getComputedStyle(document.querySelector('.hero__decor'), '::before').animationName,
+    waveB: getComputedStyle(document.querySelector('.hero__decor'), '::after').animationName,
+    halo: getComputedStyle(document.querySelector('.hero__halo')).animationName,
+    decorOpacity: parseFloat(getComputedStyle(document.querySelector('.hero__decor')).opacity),
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+  };
+});
+check('reduced motion: V5 ambient scene is static — frozen aurora/stars/ripple rings and moiré wave fields, hidden cursor aura, hero decor visible, no chapter or scroll vars',
+  rmV3.scenePos === 'fixed' && rmV3.dustHidden === true && rmV3.auraDisplay === 'none' && rmV3.chapter === '' && rmV3.scrollVar === '' &&
+  ['dot', 'aurora', 'stars', 'grid'].every((k) => rmV3[k].name === 'none') && rmV3.waveA === 'none' && rmV3.waveB === 'none' && rmV3.halo === 'none' &&
+  rmV3.ringsOpacity > 0.5 && rmV3.decorOpacity > 0.5 && rmV3.scrollBehavior === 'auto' && rmV3.scrollBehavior === 'auto',
+  JSON.stringify(rmV3));
+
 
 const rmStatic = await rmpage.evaluate(() => {
   const anim = (sel) => {
@@ -1824,6 +2282,44 @@ const rmSheets = await rmpage.evaluate(() => [...document.querySelectorAll('.she
 check('reduced motion: scrolling the sheet stack never applies scroll-driven transforms or dimming',
   rmSheets.every((s) => (s.p === '' || s.p === '0') && s.transform === 'none') && rmSheets.every((s, i) => i === 0 || s.top > rmSheets[i - 1].top),
   JSON.stringify(rmSheets));
+
+const rmV6 = await rmpage.evaluate(() => {
+  const q = (s) => document.querySelector(s);
+  const t = q('.ticker--signal .ticker__track');
+  const groups = [...document.querySelectorAll('.ticker--signal .ticker__group')];
+  const p = q('[data-pull-track]');
+  const cards = [...p.querySelectorAll('.pull')];
+  const trackBox = t.getBoundingClientRect();
+  const itemRects = [...groups[0].querySelectorAll('.ticker__item')].map((i) => i.getBoundingClientRect());
+  const thumb = q('[data-pull-thumb]');
+  return {
+    ticker: {
+      anim: getComputedStyle(t).animationName, display: getComputedStyle(t).display,
+      g2: getComputedStyle(groups[1]).display, wrap: getComputedStyle(groups[0]).flexWrap,
+      h: Math.round(trackBox.height), rows: new Set(itemRects.map((r) => Math.round(r.top))).size,
+      inside: itemRects.every((r) => r.left >= trackBox.left - 1 && r.right <= trackBox.right + 1 && r.top >= trackBox.top - 2 && r.bottom <= trackBox.bottom + 2),
+    },
+    vizTf: [...document.querySelectorAll('.signal-stat__viz > span')].map((s) => getComputedStyle(s).transform),
+    streak: getComputedStyle(q('.signal-stat__viz--streak')).opacity,
+    pulls: {
+      display: getComputedStyle(p).display, cols: getComputedStyle(p).gridTemplateColumns.split(' ').length,
+      overflowX: getComputedStyle(p).overflowX, snap: getComputedStyle(p).scrollSnapType,
+      clientW: p.clientWidth, scrollW: p.scrollWidth, cards: cards.length,
+      shown: cards.filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 80).length,
+      rows: new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+      ui: getComputedStyle(q('[data-pull-ui]')).display, left: p.scrollLeft,
+      thumbTransition: parseFloat(getComputedStyle(thumb).transitionDuration),
+    },
+  };
+});
+check('reduced motion: V6 ticker reads as a static wrapped strip, micro-charts are drawn at rest and PR cards wrap into a static two-column grid with no pager',
+  rmV6.ticker.anim === 'none' && rmV6.ticker.display === 'block' && rmV6.ticker.g2 === 'none' && rmV6.ticker.wrap === 'wrap' &&
+  rmV6.ticker.rows >= 2 && rmV6.ticker.h >= 30 && rmV6.ticker.inside &&
+  rmV6.vizTf.length === 8 && rmV6.vizTf.every((t) => t === 'none') && rmV6.streak === '1' &&
+  rmV6.pulls.display === 'grid' && rmV6.pulls.cols === 2 && rmV6.pulls.overflowX === 'visible' && rmV6.pulls.snap === 'none' &&
+  rmV6.pulls.scrollW <= rmV6.pulls.clientW + 1 && rmV6.pulls.cards === 7 && rmV6.pulls.shown === 7 && rmV6.pulls.rows === 4 &&
+  rmV6.pulls.ui === 'none' && rmV6.pulls.left === 0 && rmV6.pulls.thumbTransition === 0,
+  JSON.stringify(rmV6));
 
 const rmScrollTo = async (sel) => {
   await rmpage.evaluate((s) => { const el = document.querySelector(s); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }); }, sel);
@@ -1890,10 +2386,27 @@ const rmContact = await rmpage.evaluate(() => {
     overflow: document.documentElement.scrollWidth > innerWidth,
   };
 });
-check('reduced motion: the contact finale keeps its amber tile and static orbit with the hero deck ambient pieces frozen, and no band variables are written',
-  rmContact.orbitAnims === 'none,none,none' && parseFloat(rmContact.orbitOpacity) > 0 && rmContact.pillAnim === 'none' && rmContact.pillBg === 'rgb(240, 190, 79)' && rmContact.pillText === 'useful.' &&
+check('reduced motion: the contact finale keeps its pastel-lilac tile and static orbit with the hero deck ambient pieces frozen, and no band variables are written',
+  rmContact.orbitAnims === 'none,none,none' && parseFloat(rmContact.orbitOpacity) > 0 && rmContact.pillAnim === 'none' && rmContact.pillBg === 'rgb(224, 200, 255)' && rmContact.pillText === 'useful.' &&
   rmContact.ambientAnims.split(',').every((a) => a === 'none') && rmContact.ambientCount >= 6 && rmContact.deckHp === '' && rmContact.deckTransform === 'none' && !rmContact.overflow,
   JSON.stringify(rmContact));
+
+const rmSceneAfter = await rmpage.evaluate(() => {
+  const s = document.querySelector('.v3-scene');
+  const deck = document.querySelector('.hero__deck');
+  return { chapter: s.dataset.chapter || '', scrollVar: s.style.getPropertyValue('--scroll'), scroll: window.scrollY, deckVars: deck.getAttribute('style') || '', hp: deck.style.getPropertyValue('--hp') };
+});
+await rmpage.mouse.move(640, 420);
+await sleep(rmpage, 90);
+const rmPointer = await rmpage.evaluate(() => {
+  const deck = document.querySelector('.hero__deck');
+  const aura = document.querySelector('[data-cursor-aura]');
+  const btn = document.querySelector('.btn--header');
+  return { dx: deck.style.getPropertyValue('--dx'), dy: deck.style.getPropertyValue('--dy'), mx: btn.style.getPropertyValue('--mag-x'), my: btn.style.getPropertyValue('--mag-y'), auraDisplay: getComputedStyle(aura).display, auraVisible: aura.classList.contains('is-visible'), deckTransform: getComputedStyle(deck).transform };
+});
+check('reduced motion: scrolling and pointer travel write no V3 scene, tilt, aura or magnet variables and never transform the deck',
+  rmSceneAfter.chapter === '' && rmSceneAfter.scrollVar === '' && rmSceneAfter.scroll > 500 && rmSceneAfter.hp === '' && rmPointer.dx === '' && rmPointer.dy === '' && rmPointer.mx === '' && rmPointer.my === '' && rmPointer.auraDisplay === 'none' && !rmPointer.auraVisible && rmPointer.deckTransform === 'none',
+  JSON.stringify({ scene: rmSceneAfter, pointer: rmPointer }));
 
 await rmpage.click('#trace-tab-c4gt');
 await sleep(rmpage, 60);
