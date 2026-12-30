@@ -1,6 +1,6 @@
 # Design notes — Manikanta Arigela portfolio
 
-Working notes for the “Data in. Useful things out.” portfolio in this folder. They record the brief, the visual thesis and palette history, how the current **Superconscious** (V5) theme and the **Data, Expressed** (V6) presentation layer work, measured contrast, what QA changed, and what remains unverified.
+Working notes for the “Data in. Useful things out.” portfolio in this folder. They record the brief, the visual thesis and palette history, how the current **Superconscious** (V5) theme, the **Data, Expressed** (V6) presentation layer, the **Data, Alive** (V7) motion layer and the **V8** 3D/scroll layer work, measured contrast, what QA changed, and what remains unverified.
 
 ## 1. Design read
 
@@ -12,7 +12,7 @@ Working notes for the “Data in. Useful things out.” portfolio in this folder
 
 ## 2. Visual thesis and palette history
 
-**Current thesis (Superconscious, V5; Data, Expressed, V6).** A deep violet ground (`#05040B`–`#07050F`) carries a fixed, ringed, rippling ambient scene. Content floats in near-black inset glass panels with generous rounded corners and fine lavender hairlines. Type is white (`#F8F5FF`); pastel lilac (`#E0C8FF`) marks selection, focus and data highlights; lavender (`#C9B2FF`) and periwinkle (`#9DB7FF`) are secondary accents; electric violet (`#7C4DFF` / `#4B24CC`) is used for panels and ambient glow rather than small text. The hero is a vivid violet field (`#2A16A0` gradient) with animated moiré wave fields and a dotted torus. A six-ellipse rosette is the brand mark and a giant white→lilac **Manikanta** wordmark closes the page.
+**Current thesis (Superconscious, V5; Data, Expressed, V6; Data, Alive, V7; Blender-style 3D, V8).** A deep violet ground (`#05040B`–`#07050F`) carries a fixed, ringed, rippling ambient scene. Content floats in near-black inset glass panels with generous rounded corners and fine lavender hairlines. Type is white (`#F8F5FF`); pastel lilac (`#E0C8FF`) marks selection, focus and data highlights; lavender (`#C9B2FF`) and periwinkle (`#9DB7FF`) are secondary accents; electric violet (`#7C4DFF` / `#4B24CC`) is used for panels and ambient glow rather than small text. The hero is a vivid violet field (`#2A16A0` gradient) with animated moiré wave fields and a dotted torus. A six-ellipse rosette is the brand mark and a giant white→lilac **Manikanta** wordmark closes the page.
 
 ### Palette timeline
 
@@ -24,6 +24,8 @@ Working notes for the “Data in. Useful things out.” portfolio in this folder
 | V4 — polish | unchanged | unchanged | unchanged | Contrast hardening, typographic ragging, scrollbar, `prefers-contrast` |
 | **V5 — Superconscious** | `#05040B` / `#07050F`, panels `#0E0A1B` → `#241A45` | White `#F8F5FF`, pastel lilac `#E0C8FF` | Electric violet `#7C4DFF` / `#4B24CC`, lavender `#C9B2FF`, periwinkle `#9DB7FF` | Current theme: inset rounded near-black panels on a violet ringed canvas, rosette mark, moiré hero, giant footer wordmark |
 | **V6 — Data, Expressed** | unchanged | unchanged | unchanged | Presentation layer: ticker, numbered stat cards with micro-charts, PR sliding window, tile grid, pill meters, scaled snapshot bars, repository indices |
+| **V7 — Data, Alive** | unchanged | unchanged | unchanged | Motion-only layer: staged chart draw-ins, running deck light, heatmap wave-in, ring halo/orbit, scan sweep, meter grow-in, timeline and tile rises, repo filter stagger |
+| **V8 — 3D & scroll** | unchanged | unchanged | unchanged | Self-contained WebGL meshes (torus knot, torus, icosahedron) on `aria-hidden` canvases, smoothed scroll lag (`--lag-y`), sliding repository cards (`--rx`); reel section removed |
 
 ### V5 tokens (top of `src/styles.css`)
 
@@ -73,14 +75,14 @@ The earlier redesign rounds fetched the linked skill repositories and read them 
 - **Cursor aura (`[data-cursor-aura]`).** A soft violet spotlight on fine pointers that lerps toward the pointer (factor 0.12) in a rAF loop, hides on leave/blur and is removed under reduced motion.
 - **Panels.** `main > section` and the footer are inset rounded panels on the violet canvas with per-section violet radial glows; `.hero` is the vivid violet field; `.contact` is deep indigo-violet (`#120A3C`).
 - **Header.** Floating glass pill ≥ 900 px (`rgba(22, 13, 56, .7)`, scrolled `rgba(11, 8, 27, .9)`) with rosette mark, nav pills, progress ring + percentage and a white “Email me” pill; opaque sticky bar below 900 px. `aria-current` follows the section in view.
-- **Hero.** Vivid violet panel, moiré wave fields via `.hero__decor::before/::after`, dotted torus halo, outlined watermark, gradient serif accent and the deck of real artefacts. At ≥ 1000 px with a fine pointer the deck tilts in 3D toward the pointer and lifts with scroll; its transform is a single composited `transform: perspective(1200px) rotateX(...) rotateY(...) translate3d(...)`.
+- **Hero.** Vivid violet panel, moiré wave fields via `.hero__decor::before/::after`, dotted torus halo, outlined watermark, gradient serif accent and the deck of real artefacts. At ≥ 1000 px with a fine pointer the deck tilts in 3D toward the pointer and lifts with scroll; its transform is a single composited `transform: perspective(1200px) rotateX(...) rotateY(...) translate3d(...)`. A WebGL torus-knot mesh (V8) sits behind the deck and lags behind scroll.
 - **Field sheets (`#frames`).** Four stacked dossier sheets: **Profile** (near-black glass), **Toolkit** (violet `#4B24CC`, white text), **Builds** (pastel lilac `#E0C8FF`, ink text), **Proof & contact** (indigo-violet, light text). Desktop pins, tilts and dims covered sheets via scroll-driven `--p` / `--rot`; below 680 px and under reduced motion they unstack.
-- **Reel (`#reel`).** Two lanes of real project posters travelling in opposite directions with three ribbons, paused on hover/focus-within; duplicates are `aria-hidden` with `tabindex="-1"`. Reduced motion collapses it to one static strip.
-- **Kinetic band.** Giant outlined “more”, four real anchor tiles (violet, lilac and glass treatments), two ticker rows, tile bob/glow.
+- **Reel (removed in V8).** The former `#reel` section (two poster lanes, three ribbons, scroll-linked `--rp` tilt) was removed from the markup and script at the owner's request. Its V3–V7 CSS rules remain inert in the stylesheet; nothing in the page references them.
+- **Kinetic band.** Giant outlined “more”, four real anchor tiles (violet, lilac and glass treatments), two ticker rows, tile bob/glow, and a V8 WebGL torus behind the lettering.
 - **Vault (`#vault`).** Three concentric ring SVGs, a centre core and four glass chips; scroll drives `--vp`, fine-pointer movement drives `--vx/--vy` tilt.
 - **Public signal (`#signal`).** See §5 for the V6 layer on top of the real GitHub, LeetCode, CodeChef and LinkedIn cards.
 - **Proof.** LeetCode difficulty bars with pill values, CodeChef, certifications, hackathons.
-- **Contact finale.** Indigo-violet panel, violet glow, three slow orbit rings, “useful.” in a pastel-lilac tile with ink text and the white/lilac CTA.
+- **Contact finale.** Indigo-violet panel, violet glow, three slow orbit rings, “useful.” in a pastel-lilac tile with ink text and the white/lilac CTA. A V8 WebGL icosahedron peeks over the form card, lagging on scroll.
 - **Footer.** Rosette mark, nav, giant gradient **Manikanta** wordmark (`aria-hidden`), back-to-top and two plain-language honesty notes.
 
 ## 5. V6 — Data, Expressed
@@ -97,24 +99,57 @@ The brief: change how the data is *presented* using cards, scrolling, sliding wi
 | **Sheet 04 scaled bars** | Each of the four proof figures gets a mini meter via `::before` (fill) and `::after` (track), scaled against the 360 maximum with an 8 px floor for the small 7. `overflow: hidden` keeps fills inside the tile | No transition involved; bars are static | Stronger track alpha |
 | **Repository indices** | `.repo-grid` gets `counter-reset: repo`; each `.repo` increments it and `.repo-card__top::after` prints `01`–`25` in mono muted type (top-right) | Static | Unchanged; inherits lifted muted text |
 
-Keyboard and focus details for the PR window: the track has its own `:focus-visible` ring (3 px lilac, 4 px offset, 22 px radius), the arrow buttons are true `<button>` elements with `disabled` at the ends and a hover fill inversion, and the range pager is `aria-hidden` because the cards themselves carry the numbers. No new `data-reveal` or `data-count-to` attributes were added, so reveal/counter counts stayed at 19 and 5.
+Keyboard and focus details for the PR window: the track has its own `:focus-visible` ring (3 px lilac, 4 px offset, 22 px radius), the arrow buttons are true `<button>` elements with `disabled` at the ends and a hover fill inversion, and the range pager is `aria-hidden` because the cards themselves carry the numbers. No new `data-reveal` or `data-count-to` attributes were added, so reveal/counter counts stayed at 19 and 5 (17 and 5 after the V8 reel removal).
+
+## 5b. V7 — Data, Alive
+
+The brief: more animation, especially around data presentation, with freedom to restyle how the data is expressed. V7 is a **motion-only layer** appended to `src/styles.css` plus small JS enhancements: every existing selector, text value, data attribute and test-visible structure is unchanged, so the 165 interaction checks and 21 axe scans passed at the time. Entry motions are gated by a `data-live` / `.is-live` class toggled by a dedicated `IntersectionObserver` (not `data-reveal`, which stays at 17 after V8; `data-count-to` stays at 5). Looping lights sit on `aria-hidden` pseudo-elements so text stays readable once.
+
+| Element | Motion | Reduced motion | High contrast |
+| --- | --- | --- | --- |
+| **Stat deck** (`.signal-stats`) | Running light along the top edge (`::before` background-position), cards rise in 70 ms steps on reveal, a soft sheen crosses each `.signal-stat__viz` every 5.8 s (staggered 1.05 s), number text gets a faint breathing glow | Sheen removed, rise and glow off, cards at rest | Sheen removed, deck light frozen, no glow |
+| **GitHub heatmap** (`.pcard--gh`) | Cells cascade in diagonally (11 ms × column + 9 ms × row, 0.5 s — final cell lands at ~1.76 s) with `scale(.25)→1`; level-4 days twinkle with a lilac box-shadow; the peak month bar glows; the big contribution number breathes | Cells at `opacity: 1`, no animations, no glow | Twinkle removed, glow off |
+| **LeetCode card** (`.pcard--lc`) | Ring gets a breathing radial halo (`::before`) and a single glowing spark orbiting on `::after` (9 s); language bars keep the V6 `scaleX` draw with 70 ms stagger and a light sheen after they fill | Halo/spark/sheen hidden, bars at final width, number at rest | Halo/spark/sheen removed, no glow |
+| **CodeChef card** (`.pcard--cc`) | A narrow vertical beam scans the 91-day chart every 6.6 s; the two badge squares pulse their glow out of phase; the solved count breathes | Beam hidden, pulsing and glow off | Beam hidden, pulse/glow off |
+| **Proof grid** (`.proof__grid`) | Cards rise in sequence (0 / 0.1 / 0.2 s); pill fills grow from `scaleX(0)` to their real widths with a stepped sheen; the LeetCode figure breathes and the badge dot pulses | Cards visible, fills at full width, sheen hidden, no transitions | Sheen hidden, glow off |
+| **Sheet 04 meters** (`.sheet--contact`) | The four snapshot `::before` fills scale in from the left with 120 ms stagger when the sheet enters view | Fills at final scale, no transition | Unchanged |
+| **At a glance** (`.glance`) | Tiles rise in with a 50 ms stagger; hover lifts 2 px with a lilac border/background; pointer-following spotlight via `--mx`/`--my` (same fine-pointer handler as `.pcard` / `.repo-card`) | Tiles visible at rest, spotlight hidden, no hover lift | Opaque tiles restored, spotlight removed, no lift |
+| **Journey** (`.journey`) | Experience and education entries settle in with a short stagger when the section enters view | Visible at rest, no transition | Unchanged |
+| **Repository explorer** | Filter/reset clicks replay a 24 ms-per-card entry rise on the visible results (capped at 10 steps) | Stagger skipped | Unchanged |
+
+No new numbers, labels or DOM nodes were added; the only markup change is four `data-live` attributes (`.journey`, `.proof__grid`, `.glance`, `.sheet--contact`) and heatmap cells gain `--hm-c` / `--hm-r` custom properties used solely for delay math. The LeetCode ring's draw timing was left untouched so computed `strokeDasharray` still matches `--dash` within the 1.55 s assertion window.
+
+## 5c. V8 — 3D objects, scroll lag, sliding repository cards
+
+The brief: add 3D “Blender” elements, a little scroll lag going down and up, repository cards that slide left/right like moving cards, and remove the reel section. V8 is another appended layer (`/* ===== V8: 3D BLENDER-STYLE OBJECTS, SCROLL LAG AND SLIDING REPO CARDS ===== */` at the end of `src/styles.css`, plus the `V8:` blocks in `src/script.js`). No real data values changed.
+
+| Piece | Implementation | Reduced motion | High contrast |
+| --- | --- | --- | --- |
+| **3D meshes** | Three decorative canvases (`canvas[data-b3d]` inside `.b3d` wrappers, `aria-hidden="true"`, `pointer-events: none`): a torus knot in `.hero__decor`, a torus in `.kinetic`, an icosahedron in `.contact`. Geometry is generated in JS (torus knot 56 × 5, torus 22 × 8, icosahedron subdivided once) and drawn with a tiny hand-written **WebGL** shader: perspective vertex rotation, a key light, rim light and specular highlight in the violet / lilac / periwinkle palette. No library, no texture, no external request | One static frame at load and on resize; the rAF loop is cancelled | `.b3d` hidden |
+| **Scroll lag** | `[data-lag]` on the hero ghost label and the three `.b3d` wrappers (`0.12–0.24` speed). A scroll listener starts a rAF lerp (`lagSmooth += (scrollY − lagSmooth) × 0.085`), clamps the lead to ±160 px and writes `--lag-y`; the page applies `translate: 0 var(--lag-y, 0px)`. Because it uses the independent `translate` property, it never fights `transform`-based reveals or deck tilt | `--lag-y` is cleared and never written; CSS forces `translate: none` | Objects hidden; ghost translate reset |
+| **Sliding repository cards** | `updateBands(y)` measures the `.repos` viewport progress and writes `--rx` per visible `.repo` card: alternating direction with an amplitude of 13–25 px, crossing the viewport width as the section scrolls (up and down). CSS applies `translate: var(--rx, 0px) 0`; the section's `overflow: clip` keeps the slide inside the panel. Hover/focus nudges the inner card 5 px along its own `--rdir` | `--rx` / `--rdir` cleared, `translate: none`, hover transform off | Hover transform off |
+
+The canvases are sized by CSS (`clamp`), hidden at ≤ 820 px (the right-hand hero region becomes the quick-facts list on mobile), and paused by an `IntersectionObserver` with a 140 px root margin when off-screen. Rendering is throttled to ~30 fps. If WebGL is unavailable the renderer quietly returns `null` and the canvases stay empty — no error, no layout effect. The V7 `data-live`/`data-count-to` counts are unchanged.
+
+**Reel removal.** `src/index.html` lost the whole `#reel` section (20 poster links, three ribbons, head and foot reveals), `src/script.js` lost `reel`, `reelTilt`, the `--rp` cleanup and tilt block in `updateBands` and the `.poster` pointer-spotlight entry. Counts after removal: `[data-reveal]` 17 (was 19), `[data-count-to]` 5, `target="_blank"` links 50 (was 70), top-level panels 13 (was 14). Reel CSS rules from earlier layers remain inert in `src/styles.css`; tests now assert the section, its posters and its copy are absent.
 
 ## 6. Interaction and motion rules
 
-- **Interaction first, decoration second.** Every control does something real: tabs switch panels, gesture buttons change the sketch, the RAG trace advances, tasks move, repo filters/search narrow 25 repositories, PR cards open real pull requests, the pager slides the window, reel posters open real repositories, and the form validates locally then opens a `mailto:` draft.
-- **Scroll-driven values are single CSS custom properties.** `updateBands(y)` writes `--hp` (hero lift), `--rp` (reel tilt), `--vp` (vault door), sheet `--p` / `--rot`; pointer handlers write `--vx/--vy` only on fine pointers; the V3 module writes scene `--scroll`, `data-chapter`, hero `--dx/--dy` and button `--mag-x/--mag-y`.
-- **Ambient module.** Dust canvas (DPR capped at 2, 24–84 particles by viewport area, paused when hidden, one static frame under reduced motion); cursor aura lerp 0.12; hero tilt clamped −1…1; magnetic buttons move up to 5 px horizontally / 4 px vertically with the individual `translate` property.
-- **JavaScript is enhancement.** Content, links, headings and reel posters render without script. Reveal elements only hide when the enhancement class is active, and `.pulls__ui` is only shown under `.js`.
+- **Interaction first, decoration second.** Every control does something real: tabs switch panels, gesture buttons change the sketch, the RAG trace advances, tasks move, repo filters/search narrow 25 repositories, PR cards open real pull requests, the pager slides the window, and the form validates locally then opens a `mailto:` draft.
+- **Scroll-driven values are single CSS custom properties.** `updateBands(y)` writes `--hp` (hero lift), `--vp` (vault door), repo `--rx`/`--rdir`, sheet `--p` / `--rot`; pointer handlers write `--vx/--vy` only on fine pointers; the V3 module writes scene `--scroll`, `data-chapter`, hero `--dx/--dy` and button `--mag-x/--mag-y`; the V8 lag loop writes `--lag-y` on `[data-lag]` elements.
+- **Ambient module.** Dust canvas (DPR capped at 2, 24–84 particles by viewport area, paused when hidden, one static frame under reduced motion); cursor aura lerp 0.12; hero tilt clamped −1…1; magnetic buttons move up to 5 px horizontally / 4 px vertically with the individual `translate` property; V8 WebGL meshes spin slowly while on-screen and stop off-screen.
+- **JavaScript is enhancement.** Content, links and headings render without script. Reveal elements only hide when the enhancement class is active, `.pulls__ui` is only shown under `.js`, and the V8 canvases are purely decorative.
 - **Reduced motion is a full alternate state.**
-  - Smooth scrolling off; reveals complete at load (19 reveals, 5 counters at final values); tickers and ambient loops frozen at a single frame;
+  - Smooth scrolling off; reveals complete at load (17 reveals, 5 counters at final values); tickers and ambient loops frozen at a single frame;
   - ambient scene static, cursor aura hidden, hero decoration at reduced presence, hero deck transform none, V5 wave fields and canvas rings frozen;
   - no scene `data-chapter`, `--scroll`, `--dx/--dy`, `--mag-x/--mag-y` written;
-  - reel: ribbons, lane B and duplicates hidden; lane A becomes a static, horizontally scrollable strip of five real links;
   - vault: ring/door/chip/aura animations off, door upright, all three steps visible;
   - contact: orbit rings and pill static;
   - field sheets unstack; charts at finished state;
-  - V6: ticker static two-row wrap, micro-charts full width, PR cards static grid without pager, PR track scrolled back to 0 on runtime change.
-- **High contrast (`prefers-contrast: more`).** V5 flattens the canvas: scene, cursor aura and hero decoration hidden; body solid `#07050F`; non-hero/contact panels solid `#07050F`; hero `#1E1158`; contact `#120A3C`; header `#0E0A22`; muted `#E6E0F8`; hairlines 44 %; gradient text replaced with solid colours; backdrop filters and masks removed; buttons/nav/tabs get stronger borders. V6 adds opaque ticker, glance tiles and PR cards, stronger meter tracks and white index text, no ticker mask or card shadows.
+  - V6: ticker static two-row wrap, micro-charts full width, PR cards static grid without pager, PR track scrolled back to 0 on runtime change;
+  - V7: all loops (`v7-*` sheens, sweeps, orbits, halo, breathe, twinkle, pulse) are `animation: none`, decorative sheen/orbit layers are `display: none`, staggered rises/transitions off, fills and cards at their finished state, repo filter stagger skipped, and `data-live` elements are marked `.is-live` at load;
+  - V8: each WebGL canvas renders one still frame, `[data-lag]` and `.repo` keep `translate: none` with `--lag-y` / `--rx` never written, repo hover transform is off.
+- **High contrast (`prefers-contrast: more`).** V5 flattens the canvas: scene, cursor aura and hero decoration hidden; body solid `#07050F`; non-hero/contact panels solid `#07050F`; hero `#1E1158`; contact `#120A3C`; header `#0E0A22`; muted `#E6E0F8`; hairlines 44 %; gradient text replaced with solid colours; backdrop filters and masks removed; buttons/nav/tabs get stronger borders. V6 adds opaque ticker, glance tiles and PR cards, stronger meter tracks and white index text, no ticker mask or card shadows. V7 removes sheens, halos and spotlights and keeps glance tiles opaque. V8 hides the 3D objects and turns off the repo hover nudge.
 
 ## 7. Contrast review (V5 / V6)
 
@@ -150,9 +185,11 @@ Rules applied:
 
 - **Sources.** LinkedIn profile export (`Profile (1).pdf`, exported 21 Dec 2026), résumé, and the public GitHub, LeetCode and CodeChef profiles. Numbers are a **26 Dec 2026 snapshot**: 27 public GitHub repositories (22 original + 5 working forks), 4 stars, 5 followers, 340 contributions 21 Dec 2025 – 26 Dec 2026 with 81 active days (monthly pulse `0, 6, 0, 0, 22, 1, 14, 5, 71, 125, 17, 78`, busiest October 125), 134 LeetCode solved (86 easy / 39 medium / 9 hard, 298 accepted of 324 submissions; languages MySQL 56, Python3 55, Pandas 16, Python 5, JavaScript 4), 360 CodeChef solved (731 submissions, 57 active days, 25-day streak), 7 open upstream PRs, diploma aggregate 82.58 %. Follow-up links stay live.
 - **LinkedIn posts are not shown.** LinkedIn returned a login wall / HTTP 999 to automated access and no posts export was available locally. Rather than invent or paraphrase posts, the page shows only the exported profile fields (headline, summary quote, top skills, experience, education, portrait). Posts can be added verbatim if supplied.
-- **Sketches, not screenshots.** The TDL board, gesture canvas, RAG trace and hero/reel tiles are hand-built illustrations with explicit labels. The reel posters are typeset summaries, as stated under the reel.
+- **Sketches, not screenshots.** The TDL board, gesture canvas, RAG trace and hero tiles are hand-built illustrations with explicit labels. (The former reel's typeset poster summaries were removed with the reel section in V8.)
 - **Contact form.** Client-side validation only; opens a `mailto:` draft to `arigelamanikanta2005@gmail.com`; status copy says nothing was sent from the page.
 - **V6 derives, never invents.** Every ticker item, micro-chart width and meter ratio maps onto a value already displayed in text.
+- **V7 animates only what V5/V6 already draw.** Motion reuses existing bars, cells, ring and fills; nothing new is computed or claimed, and the motion layer reads nothing users must perceive to get a figure.
+- **V8 3D objects are decorative.** The torus knot, torus and icosahedron are generated meshes with no labels, numbers or data mapping; they are `aria-hidden`, non-interactive, hidden at ≤ 820 px and in high contrast, and paint one still frame under reduced motion.
 
 ## 9. QA log
 
@@ -164,24 +201,26 @@ Run on 28 December 2026 (Windows Chrome 159.0.8154.113, Node 24.19.0, `playwrigh
 - **Screenshot QA.** V6 captures at 1440, 1024, 768, 390 and 320 px across signal top/stats, GitHub card, dispatch (start, after two next clicks, end), repository explorer, about/glance, proof, sheet 04 snapshots, plus 1440 reduced-motion and high-contrast passes: zero horizontal overflow, zero console errors. After the first pass the PR window was changed from a peeking 54 % card width (which cut the second card’s title) to an exact two-up desktop window (`calc(50% − 7px)` with a 14 px gap) while keeping a deliberate peek on phones; the JS range calculation was also corrected to subtract the track’s horizontal padding so the pager never counts a card hidden in the padding edge.
 - **High-contrast emulation.** `prefers-contrast: more` at 1440 confirmed: flat ticker, opaque glance tiles and PR cards, no masks, no overflow, no console errors.
 - **Audit determinism.** The axe script now waits for finite CSS animations/transitions to settle before each scan and lengthens the settle pause after filter clicks. A mid-transition filter button (`.repo-filter`) and a mid-fade hero CTA had intermittently produced false contrast violations; both were sampling artefacts, not steady-state colors. The interaction suite received slightly longer settle waits for the toolkit tab colour and kinetic tile fade for the same reason.
+- **V7 follow-up (30 December 2026).** After layering V7, `npm test` passed 165 / 165, `npm run test:axe` reported 21 scans with 0 violations / 1113 passing groups, and `npx html-validate@10 index.html` returned 0 errors and 0 warnings. Desktop 1440 captures of the stat deck, GitHub, LeetCode, CodeChef, proof and glance sections showed no overflow and no console errors.
+- **V8 follow-up (30 December 2026).** After removing the reel and adding the 3D canvases, scroll lag and repo card slide: `npm test` → **160 / 160 passed** (the seven reel interaction checks were replaced by one absence check, the mobile 390 reel assertions became a no-reel check, and a new reduced-motion V8 check asserts three WebGL canvases, `translate: none`, and empty `--lag-y` / `--rx`), `npm run test:axe` → **17 scans, 0 violations, 899 passing rule groups** (four reel states removed from the audit script), `npx html-validate@10 index.html` → 0 errors, 0 warnings. Desktop 1440 captures of the hero knot, kinetic torus, contact icosahedron and repository grid showed no horizontal overflow or console errors. During the pass the first Canvas 2D renderer was found to stall the headless test loop; it was replaced with the hand-written WebGL shader, which restored rAF cadence (~50–60 fps headless) and keeps the shapes crisp at DPR 2.
 - **Earlier rounds.** V5 built from the shared V3/V4 structure with all 159 prior interaction checks green and axe clean before V6 was layered on; V3/V4 history is in git commits `dd80326`, `7f8f623`, `43aa4b3`.
 
 ## 10. Self-critique and open items
 
-- **Motion volume vs. calm.** The page is dense with motion: ambient rings and aurora, moiré waves, two tickers (kinetic and signal), reel lanes and ribbons, plus the new signal ticker. Everything is gated by reduced motion, but if it feels busy the first dials to turn down are the dust particle count, the signal ticker speed (56 s) and the aurora drift.
+- **Motion volume vs. calm.** The page is dense with motion: ambient rings and aurora, moiré waves, two tickers (kinetic and signal), three spinning WebGL objects and the sliding repository grid, plus the signal ticker. Everything is gated by reduced motion, but if it feels busy the first dials to turn down are the dust particle count, the signal ticker speed (56 s), the WebGL spin rate and the aurora drift.
 - **Ticker duplication is decorative.** The signal ticker repeats facts already visible below and is hidden from assistive technology; it is a visual rhythm, not an information source. Keep it in sync when snapshot figures change.
 - **The PR carousel is a real interaction, not decoration.** It needs its JS to offer buttons; without JS the track remains a horizontally scrollable list with native scrollbars, which is acceptable but less polished. Under reduced motion the grid replaces it entirely.
 - **Editorial motif vs. AI tells.** Mono uppercase labels and arrow-suffixed links are common across the page; they are kept as a consistent “working file” motif.
-- **The reel is the heaviest section.** Twenty poster links (ten decorative duplicates) duplicate link semantics for pointer users; duplicates are hidden from assistive tech and removed from tab order, and every link resolves to a real repository.
+- **The reel was removed at the owner's request.** Its rules still sit inert in `src/styles.css` (V3–V7 layers), costing bytes but keeping history reversible; `src/index.html` and `src/script.js` no longer reference it. The three V8 canvases need WebGL for their motion; without it they stay blank (the 3D layer is decoration and never carries content).
 - **Axe cannot fully score gradient backgrounds.** The “incomplete” items are reviewed manually above rather than auto-confirmed; real-device VoiceOver/NVDA passes and Firefox/Safari smoke tests remain outstanding.
 - **High-contrast coverage.** Verified via CDP emulation only; forced-colors mode on Windows was not separately verified.
 - **LinkedIn posts.** Still missing pending a data source. Do not add fabricated posts to fill the LinkedIn card.
 - **Snapshot drift.** Public counts (LeetCode, CodeChef, GitHub, PRs) will age; update the constants, ticker copy, micro-chart `--w` values, sheet bar ratios and text when refreshing the snapshot.
-- **Legacy layers.** `src/styles.css` still carries the V1–V4 layers under the V5 remap and V6 overrides, which adds bytes (≈ 248 kB raw / 44 kB gzip) but keeps history reversible. A future cleanup could collapse the unused Bricolage declaration and old sheet washes.
+- **Legacy layers.** `src/styles.css` still carries the V1–V4 layers under the V5 remap, V6 overrides and the inert reel rules, which adds bytes (≈ 265 kB raw / 47 kB gzip) but keeps history reversible. A future cleanup could collapse the unused Bricolage declaration, old sheet washes and reel CSS.
 - **Unused sources.** `src/index.template.html` is an unrelated earlier template kept in the repository and is ignored by the build.
 
 ## 11. Files
 
 - `src/index.html`, `src/styles.css`, `src/script.js` — sources; `npm run build` copies them to the root.
 - `tests/interactions.mjs`, `tests/audit.mjs` — Playwright and axe suites.
-- `README.md` — run/build instructions, section overview, V6 summary, QA results and limits.
+- `README.md` — run/build instructions, section overview, V6/V7/V8 summaries, QA results and limits.

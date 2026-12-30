@@ -8182,3 +8182,488 @@ main > .signal { padding-top: clamp(64px, 7vw, 96px); }
   .bars__num { border-color: rgba(244, 236, 255, .6); background: transparent; }
   .sheet--contact .sheet__figures li::after { background: rgba(244, 236, 255, .36); }
 }
+
+/* ===== V7: DATA, ALIVE — living charts, sweep lights and staged reveals =====
+   A motion-only layer over the V5/V6 surfaces. Every effect is decorative
+   (the same numbers stay in text beside each chart), runs on informational
+   pseudo-elements or existing wrappers, and collapses to a finished frame
+   under prefers-reduced-motion. */
+
+@keyframes v7-sheen {
+  0% { transform: translateX(-115%); }
+  22%, 100% { transform: translateX(115%); }
+}
+@keyframes v7-num-breathe {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(224, 200, 255, .12)); }
+  50% { filter: drop-shadow(0 0 20px rgba(224, 200, 255, .36)); }
+}
+
+/* ---------- Signal deck: running edge light, staggered rise, micro-chart sweeps ---------- */
+
+html.js .signal-stats.is-revealed::before {
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: v7-deck-run 6.8s linear infinite;
+}
+@keyframes v7-deck-run {
+  0% { background-position: 0% 0; }
+  55%, 100% { background-position: 100% 0; }
+}
+html.js .signal-stats.is-revealed .signal-stat {
+  animation: v7-stat-rise .72s var(--ease) backwards;
+}
+html.js .signal-stats.is-revealed .signal-stat:nth-child(2) { animation-delay: .07s; }
+html.js .signal-stats.is-revealed .signal-stat:nth-child(3) { animation-delay: .14s; }
+html.js .signal-stats.is-revealed .signal-stat:nth-child(4) { animation-delay: .21s; }
+@keyframes v7-stat-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.signal-stat__viz::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(100deg, transparent 22%, rgba(248, 245, 255, .42) 50%, transparent 78%);
+  background-repeat: no-repeat;
+  background-size: 58% 100%;
+  background-position: -90% 0;
+}
+html.js .signal-stats.is-revealed .signal-stat__viz::after {
+  animation: v7-viz-sweep 5.8s var(--ease) infinite;
+}
+html.js .signal-stats.is-revealed .signal-stat:nth-child(2) .signal-stat__viz::after { animation-delay: 1.05s; }
+html.js .signal-stats.is-revealed .signal-stat:nth-child(3) .signal-stat__viz::after { animation-delay: 2.1s; }
+html.js .signal-stats.is-revealed .signal-stat:nth-child(4) .signal-stat__viz::after { animation-delay: 3.15s; }
+@keyframes v7-viz-sweep {
+  0% { background-position: -90% 0; opacity: 0; }
+  5% { opacity: .95; }
+  20% { background-position: 190% 0; opacity: 0; }
+  100% { background-position: 190% 0; opacity: 0; }
+}
+
+/* ---------- GitHub card: heatmap wave-in, bright-cell twinkle, peak glow ---------- */
+
+html.js .pcard--gh.is-revealed .hm-cell {
+  animation: v7-hm-in .5s var(--ease) backwards;
+  animation-delay: calc(var(--hm-c, 0) * 11ms + var(--hm-r, 0) * 9ms);
+}
+@keyframes v7-hm-in {
+  from { opacity: 0; transform: scale(.25); }
+  to { opacity: 1; transform: none; }
+}
+html.js .pcard--gh.is-revealed .hm-cell[data-level="4"] {
+  animation:
+    v7-hm-in .5s var(--ease) backwards calc(var(--hm-c, 0) * 11ms + var(--hm-r, 0) * 9ms),
+    v7-hm-twinkle 3.8s ease-in-out calc(var(--hm-c, 0) * -97ms) infinite;
+}
+@keyframes v7-hm-twinkle {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 200, 255, 0); }
+  50% { box-shadow: 0 0 10px 1px rgba(224, 200, 255, .78); }
+}
+html.js .pcard--gh.is-revealed .gh-month--max .gh-month__bar {
+  animation: v7-peak-glow 3.4s ease-in-out 1.5s infinite;
+}
+@keyframes v7-peak-glow {
+  0%, 100% { box-shadow: 0 0 18px rgba(224, 200, 255, .45); }
+  50% { box-shadow: 0 0 28px 5px rgba(224, 200, 255, .82); }
+}
+html.js .pcard--gh.is-revealed .pcard__big,
+html.js .pcard--lc.is-revealed .lc-ring__center strong,
+html.js .pcard--cc.is-revealed .cc-big__num {
+  animation: v7-num-breathe 5s ease-in-out infinite;
+}
+
+/* ---------- LeetCode card: breathing halo, orbiting spark, language sheen ---------- */
+
+.lc-ring { isolation: isolate; }
+.lc-ring::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(224, 200, 255, .22), rgba(139, 92, 255, .12) 46%, transparent 70%);
+  animation: v7-ring-breathe 5.6s ease-in-out infinite;
+}
+@keyframes v7-ring-breathe {
+  0%, 100% { opacity: .55; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.lc-ring svg { position: relative; z-index: 1; }
+.lc-ring__center { z-index: 2; }
+html.js .pcard--lc.is-revealed .lc-ring::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle 5px at 50% 5px, #FFFFFF 0 22%, var(--acid) 55%, rgba(224, 200, 255, .35) 82%, transparent 100%);
+  filter: drop-shadow(0 0 6px rgba(224, 200, 255, .85));
+  animation: v7-spin 9s linear infinite;
+}
+@keyframes v7-spin {
+  to { transform: rotate(1turn); }
+}
+.pcard--lc .lc-lang-list li:nth-child(2) .lc-lang-list__bar span { transition-delay: .52s; }
+.pcard--lc .lc-lang-list li:nth-child(3) .lc-lang-list__bar span { transition-delay: .59s; }
+.pcard--lc .lc-lang-list li:nth-child(4) .lc-lang-list__bar span { transition-delay: .66s; }
+.pcard--lc .lc-lang-list li:nth-child(5) .lc-lang-list__bar span { transition-delay: .73s; }
+.lc-lang-list__bar span { position: relative; overflow: hidden; }
+html.js .pcard--lc.is-revealed .lc-lang-list__bar span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .55) 50%, transparent 75%);
+  transform: translateX(-115%);
+  animation: v7-sheen 5.8s ease-in-out infinite;
+}
+html.js .pcard--lc.is-revealed .lc-lang-list li:nth-child(1) .lc-lang-list__bar span::after { animation-delay: 1.3s; }
+html.js .pcard--lc.is-revealed .lc-lang-list li:nth-child(2) .lc-lang-list__bar span::after { animation-delay: 1.62s; }
+html.js .pcard--lc.is-revealed .lc-lang-list li:nth-child(3) .lc-lang-list__bar span::after { animation-delay: 1.94s; }
+html.js .pcard--lc.is-revealed .lc-lang-list li:nth-child(4) .lc-lang-list__bar span::after { animation-delay: 2.26s; }
+html.js .pcard--lc.is-revealed .lc-lang-list li:nth-child(5) .lc-lang-list__bar span::after { animation-delay: 2.58s; }
+
+/* ---------- CodeChef card: scanning beam over the 91-day chart, badge pulse ---------- */
+
+.cc-bars { position: relative; }
+.cc-bars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: linear-gradient(100deg, transparent 0%, rgba(248, 245, 255, .28) 50%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 24% 100%;
+  background-position: -30% 0;
+}
+html.js .pcard--cc.is-revealed .cc-bars::after {
+  animation: v7-cc-scan 6.6s linear 1s infinite;
+}
+@keyframes v7-cc-scan {
+  0% { background-position: -30% 0; opacity: 0; }
+  5% { opacity: 1; }
+  26% { background-position: 130% 0; opacity: 0; }
+  100% { background-position: 130% 0; opacity: 0; }
+}
+html.js .pcard--cc.is-revealed .cc-badges__sq {
+  animation: v7-badge-pulse 4.6s ease-in-out infinite;
+}
+html.js .pcard--cc.is-revealed .cc-badges li:nth-child(2) .cc-badges__sq {
+  animation-delay: -2.3s;
+}
+@keyframes v7-badge-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(139, 92, 255, .55); }
+  50% { box-shadow: 0 0 20px rgba(139, 92, 255, .95); }
+}
+
+/* ---------- Proof grid: staged card rise, meter grow-in, flowing sheen ---------- */
+
+html.js .proof__grid > article {
+  transition: opacity .65s var(--ease), transform .65s var(--ease);
+}
+html.js .proof__grid:not(.is-live) > article {
+  opacity: 0;
+  transform: translateY(18px);
+}
+html.js .proof__grid.is-live > article:nth-child(2) { transition-delay: .1s; }
+html.js .proof__grid.is-live > article:nth-child(3) { transition-delay: .2s; }
+.bars__fill {
+  position: relative;
+  overflow: hidden;
+  transform-origin: left center;
+}
+html.js .proof__grid .bars__fill { transition: transform .95s var(--ease); }
+html.js .proof__grid:not(.is-live) .bars__fill { transform: scaleX(0); }
+html.js .proof__grid.is-live .bars li:nth-child(2) .bars__fill { transition-delay: .14s; }
+html.js .proof__grid.is-live .bars li:nth-child(3) .bars__fill { transition-delay: .28s; }
+.bars__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .55) 50%, transparent 75%);
+  transform: translateX(-115%);
+}
+html.js .proof__grid.is-live .bars li:nth-child(1) .bars__fill::after {
+  animation: v7-sheen 5.8s ease-in-out 1.3s infinite;
+}
+html.js .proof__grid.is-live .bars li:nth-child(2) .bars__fill::after {
+  animation: v7-sheen 5.8s ease-in-out 1.54s infinite;
+}
+html.js .proof__grid.is-live .bars li:nth-child(3) .bars__fill::after {
+  animation: v7-sheen 5.8s ease-in-out 1.78s infinite;
+}
+html.js .proof__grid.is-live .leet__big {
+  animation: v7-num-breathe 4.8s ease-in-out infinite;
+}
+html.js .proof__grid.is-live .leet__badge-dot {
+  animation: v7-dot-pulse 2.8s ease-in-out infinite;
+}
+@keyframes v7-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 200, 255, .0), 0 0 10px rgba(224, 200, 255, .8); }
+  50% { box-shadow: 0 0 0 4px rgba(224, 200, 255, .18), 0 0 16px rgba(224, 200, 255, 1); }
+}
+
+/* ---------- Sheet 04: snapshot meters draw to scale when the sheet enters view ---------- */
+
+.sheet--contact .sheet__figures li::before {
+  transform-origin: left center;
+  transition: transform .95s var(--ease);
+}
+html.js .sheet--contact:not(.is-live) .sheet__figures li::before { transform: scaleX(0); }
+.sheet--contact.is-live .sheet__figures li:nth-child(2)::before { transition-delay: .12s; }
+.sheet--contact.is-live .sheet__figures li:nth-child(3)::before { transition-delay: .24s; }
+.sheet--contact.is-live .sheet__figures li:nth-child(4)::before { transition-delay: .36s; }
+
+/* ---------- At a glance: staggered tile rise, hover lift, pointer glow ---------- */
+
+.glance dl > div {
+  position: relative;
+  overflow: hidden;
+  transition: background-color .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.glance dl > div > * { position: relative; z-index: 1; }
+.glance dl > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(224, 200, 255, .17), transparent 72%);
+  transition: opacity .3s var(--ease);
+}
+.glance dl > div:hover::before { opacity: 1; }
+.glance dl > div:hover {
+  transform: translateY(-2px);
+  background: rgba(224, 200, 255, .06);
+  border-color: rgba(224, 200, 255, .26);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+}
+html.js .glance:not(.is-live) dl > div {
+  opacity: 0;
+  transform: translateY(10px);
+}
+html.js .glance.is-live dl > div {
+  animation: v7-tile-in .55s var(--ease) backwards;
+}
+html.js .glance.is-live dl > div:nth-child(1) { animation-delay: .03s; }
+html.js .glance.is-live dl > div:nth-child(2) { animation-delay: .08s; }
+html.js .glance.is-live dl > div:nth-child(3) { animation-delay: .13s; }
+html.js .glance.is-live dl > div:nth-child(4) { animation-delay: .18s; }
+html.js .glance.is-live dl > div:nth-child(5) { animation-delay: .23s; }
+html.js .glance.is-live dl > div:nth-child(6) { animation-delay: .28s; }
+html.js .glance.is-live dl > div:nth-child(7) { animation-delay: .33s; }
+html.js .glance.is-live dl > div:nth-child(8) { animation-delay: .38s; }
+@keyframes v7-tile-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Journey: timeline entries settle in when the section enters view ---------- */
+
+html.js .journey .exp,
+html.js .journey .edu {
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+html.js .journey:not(.is-live) .exp,
+html.js .journey:not(.is-live) .edu {
+  opacity: 0;
+  transform: translateY(16px);
+}
+html.js .journey.is-live .exp:nth-of-type(2) { transition-delay: .09s; }
+html.js .journey.is-live .edu:nth-of-type(2) { transition-delay: .1s; }
+html.js .journey.is-live .edu:nth-of-type(3) { transition-delay: .19s; }
+
+/* ---------- Repository explorer: filtered cards enter with a short stagger ---------- */
+
+.repo.is-entering .repo-card {
+  animation: v7-repo-in .44s var(--ease) backwards;
+  animation-delay: calc(var(--ri, 0) * 24ms);
+}
+@keyframes v7-repo-in {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- V7 reduced motion: no sweeps, orbits or staged hides; final frame only ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-stats::before,
+  .signal-stat,
+  .signal-stat__viz::after,
+  .hm-cell,
+  .gh-month__bar,
+  .pcard__big,
+  .lc-ring::before,
+  .lc-ring::after,
+  .lc-lang-list__bar span::after,
+  .lc-ring__center strong,
+  .cc-big__num,
+  .cc-bars::after,
+  .cc-badges__sq,
+  .bars__fill::after,
+  .leet__big,
+  .leet__badge-dot,
+  .glance.is-live dl > div,
+  .repo.is-entering .repo-card {
+    animation: none !important;
+  }
+  .signal-stat__viz::after,
+  .lc-ring::after,
+  .lc-lang-list__bar span::after,
+  .cc-bars::after,
+  .bars__fill::after,
+  .glance dl > div::before {
+    display: none !important;
+  }
+  .hm-cell { opacity: 1 !important; }
+  .signal-stat { opacity: 1 !important; transform: none !important; }
+  .lc-ring__center strong,
+  .pcard__big,
+  .cc-big__num,
+  .leet__big { filter: none !important; }
+  html.js .proof__grid > article,
+  html.js .journey .exp,
+  html.js .journey .edu,
+  html.js .glance dl > div {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .glance dl > div:hover { transform: none !important; box-shadow: none !important; }
+  .bars__fill {
+    transform: none !important;
+    transition: none !important;
+  }
+  .sheet--contact .sheet__figures li::before {
+    transform: none !important;
+    transition: none !important;
+  }
+  .glance dl > div:hover::before { display: none !important; }
+}
+
+/* ---------- V7 high contrast: strip sheen, glow and spotlight decoration ---------- */
+
+@media (prefers-contrast: more) {
+  .signal-stat__viz::after,
+  .lc-ring::after,
+  .lc-lang-list__bar span::after,
+  .cc-bars::after,
+  .bars__fill::after,
+  .glance dl > div::before {
+    display: none !important;
+  }
+  .signal-stats.is-revealed::before {
+    animation: none !important;
+    background-position: 50% 0;
+  }
+  .lc-ring::before { animation: none !important; background: none; }
+  .hm-cell[data-level="4"] { box-shadow: none !important; }
+  .pcard__big,
+  .cc-big__num,
+  .lc-ring__center strong,
+  .leet__big { animation: none !important; filter: none !important; }
+  .glance dl > div,
+  .glance dl > div:hover {
+    background: #0C0919 !important;
+    border-color: rgba(244, 236, 255, .4) !important;
+    box-shadow: none !important;
+  }
+  .glance dl > div:hover { transform: none !important; }
+}
+
+/* ===== V8: 3D BLENDER-STYLE OBJECTS, SCROLL LAG AND SLIDING REPO CARDS =====
+   Decorative WebGL-free canvas meshes (torus knot, torus, icosahedron) sit
+   behind content in three panels. They are aria-hidden, pointer-events:none
+   and hide on small screens, high contrast and reduced motion stops them at
+   a single still frame. Scrolling gives them a smoothed lag ("--lag-y"). */
+
+[data-lag] { translate: 0 var(--lag-y, 0px); }
+
+.b3d {
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+  translate: 0 var(--lag-y, 0px);
+  will-change: translate;
+}
+.b3d::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(224, 200, 255, .34) 0%, rgba(124, 77, 255, .2) 44%, transparent 70%);
+  filter: blur(22px);
+  opacity: .85;
+}
+.b3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.b3d--hero {
+  top: clamp(58px, 5vw, 96px);
+  right: clamp(6px, 4.4vw, 78px);
+  width: clamp(250px, 27vw, 440px);
+  opacity: .96;
+}
+.b3d--kinetic {
+  top: 4%;
+  right: 4%;
+  z-index: -1;
+  width: clamp(210px, 23vw, 370px);
+  opacity: .8;
+}
+.kinetic > .wrap { position: relative; z-index: 1; }
+.b3d--contact {
+  top: -7%;
+  right: 1%;
+  z-index: 1;
+  width: clamp(250px, 28vw, 440px);
+  opacity: .82;
+}
+
+/* GitHub repository cards slide left or right while the explorer crosses
+   the viewport, alternating direction per card; hover/focus nudges the card
+   further along its own direction. */
+.repo {
+  translate: var(--rx, 0px) 0;
+  will-change: translate;
+}
+.repo:hover .repo-card,
+.repo:focus-within .repo-card {
+  transform: translate3d(calc(var(--rdir, 1) * 5px), -4px, 0);
+}
+
+@media (max-width: 820px) {
+  .b3d--hero,
+  .b3d--kinetic,
+  .b3d--contact { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lag],
+  .b3d,
+  .repo { translate: none !important; }
+  .repo:hover .repo-card,
+  .repo:focus-within .repo-card { transform: none !important; }
+}
+
+@media (prefers-contrast: more) {
+  .b3d { display: none !important; }
+  .repo:hover .repo-card,
+  .repo:focus-within .repo-card { transform: none !important; }
+}

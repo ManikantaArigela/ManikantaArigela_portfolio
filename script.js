@@ -392,6 +392,23 @@
     revealEls.forEach((el) => revealObserver.observe(el));
   }
 
+  /* ---------- V7: living data - staged chart and timeline motion on first view ---------- */
+  const liveEls = $$('[data-live]');
+  if (liveEls.length) {
+    if (reduceMotion.matches || !('IntersectionObserver' in window)) {
+      liveEls.forEach((el) => el.classList.add('is-live'));
+    } else {
+      const liveObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-live');
+          liveObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      liveEls.forEach((el) => liveObserver.observe(el));
+    }
+  }
+
   /* ---------- GitHub contribution heatmap ---------- */
   const heatmap = $('[data-heatmap]');
   if (heatmap) {
@@ -432,6 +449,8 @@
         cell.className = 'hm-cell';
         cell.dataset.level = String(levelFor(n));
         cell.dataset.index = String(i);
+        cell.style.setProperty('--hm-c', String(Math.floor(i / 7)));
+        cell.style.setProperty('--hm-r', String(i % 7));
         cells.appendChild(cell);
       });
       grid.appendChild(cells);
@@ -524,11 +543,29 @@
       if (empty) empty.hidden = visible > 0;
     };
 
+    // V7: newly filtered cards enter with a short stagger (skipped under reduced motion).
+    const staggerVisible = () => {
+      if (reduceMotion.matches) return;
+      items.forEach((item) => item.classList.remove('is-entering'));
+      if (!explorer.getClientRects().length) return;
+      let order = 0;
+      items.forEach((item) => {
+        if (item.hidden) return;
+        item.style.setProperty('--ri', String(Math.min(order, 10)));
+        order += 1;
+      });
+      void explorer.offsetWidth;
+      items.forEach((item) => {
+        if (!item.hidden) item.classList.add('is-entering');
+      });
+    };
+
     filters.forEach((button) => {
       button.addEventListener('click', () => {
         active = button.dataset.repoFilter || 'all';
         filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
         apply();
+        staggerVisible();
       });
     });
 
@@ -553,6 +590,7 @@
         if (search) search.value = '';
         filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.repoFilter === 'all')));
         apply();
+        staggerVisible();
         if (search) search.focus();
       });
     }
@@ -668,7 +706,7 @@
       lit.style.setProperty('--my', `${Math.round(lastEvent.clientY - rect.top)}px`);
     };
     document.addEventListener('pointermove', (event) => {
-      const card = event.target instanceof Element ? event.target.closest('.pcard, .repo-card, .vault-step, .poster') : null;
+      const card = event.target instanceof Element ? event.target.closest('.pcard, .repo-card, .vault-step, .glance dl > div') : null;
       if (card !== lit) {
         lit = card;
         if (!lit) return;
@@ -678,18 +716,21 @@
     }, { passive: true });
   }
 
-  /* ---------- Reel, vault and hero deck: scroll-linked and pointer motion ---------- */
+  /* ---------- Vault, hero deck and repository cards: scroll-linked and pointer motion ---------- */
   const heroDeck = $('.hero__deck');
-  const reel = $('[data-reel]');
-  const reelTilt = reel ? $('.reel__tilt', reel) : null;
   const vault = $('[data-vault]');
   const vaultVisual = vault ? $('.vault__visual', vault) : null;
   const vaultDoor = vault ? $('[data-vault-door]', vault) : null;
+  const reposRoot = $('[data-repos]');
+  const repoCards = reposRoot ? $$('.repo', reposRoot) : [];
 
   const updateBands = (y) => {
     if (reduceMotion.matches) {
       if (heroDeck) heroDeck.style.removeProperty('--hp');
-      if (reelTilt) reelTilt.style.removeProperty('--rp');
+      repoCards.forEach((card) => {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--rdir');
+      });
       if (vaultDoor) {
         vaultDoor.style.removeProperty('--vp');
         vaultDoor.style.removeProperty('--vx');
@@ -702,11 +743,23 @@
       const hp = Math.min(1, Math.max(0, y / vh));
       heroDeck.style.setProperty('--hp', hp.toFixed(3));
     }
-    if (reelTilt && reel) {
-      const rect = reel.getBoundingClientRect();
-      if (rect.bottom > -180 && rect.top < vh + 180) {
+    if (reposRoot && repoCards.length) {
+      const rect = reposRoot.getBoundingClientRect();
+      if (rect.bottom > -260 && rect.top < vh + 260) {
         const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
-        reelTilt.style.setProperty('--rp', (progress - 0.5).toFixed(3));
+        const phase = progress * 2 - 1;
+        let visibleIndex = 0;
+        repoCards.forEach((card) => {
+          if (card.hidden) {
+            card.style.removeProperty('--rx');
+            return;
+          }
+          const dir = visibleIndex % 2 === 0 ? 1 : -1;
+          const amp = 13 + (visibleIndex % 3) * 6;
+          card.style.setProperty('--rx', (phase * amp * dir).toFixed(2) + 'px');
+          card.style.setProperty('--rdir', String(dir));
+          visibleIndex += 1;
+        });
       }
     }
     if (vaultDoor && vault) {
@@ -991,6 +1044,389 @@
       sheetEls[i].style.setProperty('--p', progress.toFixed(3));
     }
   };
+
+  /* ---------- V8: scroll lag on decorative 3D layers ---------- */
+  const lagEls = $$('[data-lag]');
+  let lagSmooth = window.scrollY || 0;
+  let lagFrame = 0;
+  const paintLag = () => {
+    lagFrame = 0;
+    if (!lagEls.length) return;
+    if (reduceMotion.matches) {
+      lagEls.forEach((el) => el.style.removeProperty('--lag-y'));
+      return;
+    }
+    const y = window.scrollY || 0;
+    const diff = y - lagSmooth;
+    if (Math.abs(diff) < 0.05) {
+      lagSmooth = y;
+      lagEls.forEach((el) => el.style.setProperty('--lag-y', '0px'));
+      return;
+    }
+    lagSmooth += diff * 0.085;
+    const eased = Math.max(-160, Math.min(160, y - lagSmooth));
+    lagEls.forEach((el) => {
+      const speed = parseFloat(el.dataset.lag) || 0.18;
+      el.style.setProperty('--lag-y', (eased * speed).toFixed(2) + 'px');
+    });
+    lagFrame = window.requestAnimationFrame(paintLag);
+  };
+  const onLagScroll = () => {
+    if (reduceMotion.matches || !lagEls.length) return;
+    if (!lagFrame) lagFrame = window.requestAnimationFrame(paintLag);
+  };
+  window.addEventListener('scroll', onLagScroll, { passive: true });
+  if (reduceMotion.addEventListener) {
+    reduceMotion.addEventListener('change', () => {
+      if (reduceMotion.matches) {
+        if (lagFrame) {
+          window.cancelAnimationFrame(lagFrame);
+          lagFrame = 0;
+        }
+        lagEls.forEach((el) => el.style.removeProperty('--lag-y'));
+      } else {
+        lagSmooth = window.scrollY || 0;
+      }
+    });
+  }
+
+  /* ---------- V8: Blender-style 3D objects rendered with WebGL (no libraries) ---------- */
+  const b3dCanvases = $$('canvas[data-b3d]');
+  if (b3dCanvases.length) {
+    const v3 = {
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+      norm: (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      },
+      unitMesh: (mesh) => {
+        let max = 0;
+        mesh.verts.forEach((v) => { max = Math.max(max, Math.hypot(v[0], v[1], v[2])); });
+        if (max > 0) mesh.verts = mesh.verts.map((v) => [v[0] / max, v[1] / max, v[2] / max]);
+        return mesh;
+      }
+    };
+
+    const buildIco = () => {
+      const p = (1 + Math.sqrt(5)) / 2;
+      const verts = [
+        [-1, p, 0], [1, p, 0], [-1, -p, 0], [1, -p, 0],
+        [0, -1, p], [0, 1, p], [0, -1, -p], [0, 1, -p],
+        [p, 0, -1], [p, 0, 1], [-p, 0, -1], [-p, 0, 1]
+      ].map(v3.norm);
+      const baseFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+      const cache = new Map();
+      const midpoint = (a, b) => {
+        const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+        const hit = cache.get(key);
+        if (hit !== undefined) return hit;
+        const m = v3.norm([
+          (verts[a][0] + verts[b][0]) / 2,
+          (verts[a][1] + verts[b][1]) / 2,
+          (verts[a][2] + verts[b][2]) / 2
+        ]);
+        verts.push(m);
+        cache.set(key, verts.length - 1);
+        return verts.length - 1;
+      };
+      const faces = [];
+      baseFaces.forEach(([a, b, c]) => {
+        const ab = midpoint(a, b);
+        const bc = midpoint(b, c);
+        const ca = midpoint(c, a);
+        faces.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]);
+      });
+      return v3.unitMesh({ verts, normals: verts, faces });
+    };
+
+    const buildTorus = () => {
+      const segU = 22;
+      const segV = 8;
+      const R = 1;
+      const r = 0.36;
+      const verts = [];
+      const normals = [];
+      const faces = [];
+      for (let i = 0; i < segU; i += 1) {
+        const u = (i / segU) * Math.PI * 2;
+        for (let j = 0; j < segV; j += 1) {
+          const v = (j / segV) * Math.PI * 2;
+          const rr = R + r * Math.cos(v);
+          verts.push([rr * Math.cos(u), rr * Math.sin(u), r * Math.sin(v)]);
+          normals.push([Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v)]);
+        }
+      }
+      for (let i = 0; i < segU; i += 1) {
+        for (let j = 0; j < segV; j += 1) {
+          const a = i * segV + j;
+          const b = ((i + 1) % segU) * segV + j;
+          const c = ((i + 1) % segU) * segV + ((j + 1) % segV);
+          const d = i * segV + ((j + 1) % segV);
+          faces.push([a, b, c], [a, c, d]);
+        }
+      }
+      return v3.unitMesh({ verts, normals, faces });
+    };
+
+    const buildKnot = () => {
+      const segU = 56;
+      const segV = 5;
+      const tube = 0.25;
+      const verts = [];
+      const normals = [];
+      const faces = [];
+      const curve = (t) => {
+        const rr = 1 + 0.4 * Math.cos(3 * t);
+        return [rr * Math.cos(2 * t), rr * Math.sin(2 * t), 0.55 * Math.sin(3 * t)];
+      };
+      for (let i = 0; i < segU; i += 1) {
+        const t = (i / segU) * Math.PI * 2;
+        const c0 = curve(t);
+        const T = v3.norm(v3.sub(curve(t + 0.012), curve(t - 0.012)));
+        let N = v3.norm(v3.cross(T, [0, 0, 1]));
+        if (!Number.isFinite(N[0]) || Math.hypot(N[0], N[1], N[2]) < 0.02) N = v3.norm(v3.cross(T, [0, 1, 0]));
+        const B = v3.cross(T, N);
+        for (let j = 0; j < segV; j += 1) {
+          const a = (j / segV) * Math.PI * 2;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          verts.push([
+            c0[0] + ca * tube * N[0] + sa * tube * B[0],
+            c0[1] + ca * tube * N[1] + sa * tube * B[1],
+            c0[2] + ca * tube * N[2] + sa * tube * B[2]
+          ]);
+          normals.push([
+            ca * N[0] + sa * B[0],
+            ca * N[1] + sa * B[1],
+            ca * N[2] + sa * B[2]
+          ]);
+        }
+      }
+      for (let i = 0; i < segU; i += 1) {
+        for (let j = 0; j < segV; j += 1) {
+          const a = i * segV + j;
+          const b = ((i + 1) % segU) * segV + j;
+          const c = ((i + 1) % segU) * segV + ((j + 1) % segV);
+          const d = i * segV + ((j + 1) % segV);
+          faces.push([a, b, c], [a, c, d]);
+        }
+      }
+      return v3.unitMesh({ verts, normals, faces });
+    };
+
+    const b3dTones = {
+      lilac: { base: [0.93, 0.85, 1.0], shadow: [0.24, 0.13, 0.62], rim: [0.82, 0.72, 1.0] },
+      violet: { base: [0.62, 0.44, 1.0], shadow: [0.16, 0.08, 0.44], rim: [0.9, 0.82, 1.0] },
+      peri: { base: [0.66, 0.76, 1.0], shadow: [0.18, 0.16, 0.58], rim: [0.84, 0.89, 1.0] }
+    };
+    const b3dMeshes = { knot: buildKnot(), torus: buildTorus(), ico: buildIco() };
+
+    const VERT_SRC = [
+      'attribute vec3 aPos;',
+      'attribute vec3 aNormal;',
+      'uniform vec3 uAng;',
+      'varying vec3 vN;',
+      'vec3 rot(vec3 v) {',
+      '  float cx = cos(uAng.x), sx = sin(uAng.x);',
+      '  float cy = cos(uAng.y), sy = sin(uAng.y);',
+      '  float cz = cos(uAng.z), sz = sin(uAng.z);',
+      '  vec3 a = vec3(v.x, v.y * cx - v.z * sx, v.y * sx + v.z * cx);',
+      '  vec3 b = vec3(a.x * cy + a.z * sy, a.y, -a.x * sy + a.z * cy);',
+      '  return vec3(b.x * cz - b.y * sz, b.x * sz + b.y * cz, b.z);',
+      '}',
+      'void main() {',
+      '  vec3 p = rot(aPos);',
+      '  vN = rot(aNormal);',
+      '  float persp = 3.1 / (3.1 - p.z);',
+      '  gl_Position = vec4(p.xy * persp * 0.86, -p.z * 0.4, 1.0);',
+      '}'
+    ].join('\n');
+    const FRAG_SRC = [
+      'precision mediump float;',
+      'varying vec3 vN;',
+      'uniform vec3 uBase;',
+      'uniform vec3 uShadow;',
+      'uniform vec3 uRim;',
+      'void main() {',
+      '  vec3 n = normalize(vN);',
+      '  vec3 L = normalize(vec3(-0.42, 0.6, 0.72));',
+      '  float d = max(dot(n, L), 0.0);',
+      '  float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.2);',
+      '  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));',
+      '  float spec = pow(max(dot(n, H), 0.0), 42.0);',
+      '  vec3 col = mix(uShadow, uBase, 0.22 + 0.78 * d);',
+      '  col += uRim * rim * 0.5;',
+      '  col += vec3(1.0) * spec * 0.78;',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'
+    ].join('\n');
+
+    const compileShader = (gl, type, src) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    };
+
+    const initB3d = (canvas, mesh, tone, index) => {
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: true }) || canvas.getContext('experimental-webgl');
+      if (!gl) return null;
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) return null;
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+      gl.useProgram(program);
+
+      const pos = new Float32Array(mesh.verts.length * 3);
+      const nor = new Float32Array(mesh.normals.length * 3);
+      mesh.verts.forEach((v, i) => { pos[i * 3] = v[0]; pos[i * 3 + 1] = v[1]; pos[i * 3 + 2] = v[2]; });
+      mesh.normals.forEach((v, i) => { nor[i * 3] = v[0]; nor[i * 3 + 1] = v[1]; nor[i * 3 + 2] = v[2]; });
+      const idx = new Uint16Array(mesh.faces.length * 3);
+      mesh.faces.forEach((f, i) => { idx[i * 3] = f[0]; idx[i * 3 + 1] = f[1]; idx[i * 3 + 2] = f[2]; });
+
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(program, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+      const norBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, norBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW);
+      const aNormal = gl.getAttribLocation(program, 'aNormal');
+      gl.enableVertexAttribArray(aNormal);
+      gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.clearColor(0, 0, 0, 0);
+
+      const uAng = gl.getUniformLocation(program, 'uAng');
+      const uBase = gl.getUniformLocation(program, 'uBase');
+      const uShadow = gl.getUniformLocation(program, 'uShadow');
+      const uRim = gl.getUniformLocation(program, 'uRim');
+      gl.uniform3fv(uBase, tone.base);
+      gl.uniform3fv(uShadow, tone.shadow);
+      gl.uniform3fv(uRim, tone.rim);
+
+      return {
+        canvas, gl, program, uAng, count: idx.length,
+        seed: index * 2.13 + 0.7,
+        speed: 0.4 + (index % 3) * 0.07,
+        visible: false
+      };
+    };
+
+    const b3dStates = b3dCanvases.map((canvas, index) => {
+      const mesh = b3dMeshes[canvas.dataset.b3d] || b3dMeshes.ico;
+      const tone = b3dTones[canvas.dataset.b3dTone] || b3dTones.lilac;
+      try {
+        return initB3d(canvas, mesh, tone, index);
+      } catch (error) {
+        return null;
+      }
+    }).filter(Boolean);
+
+    const renderB3d = (state, time) => {
+      const { canvas, gl } = state;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const rotX = -0.36 + Math.sin(time * 0.36 + state.seed) * 0.2;
+      const rotY = time * state.speed + state.seed * 1.6;
+      const rotZ = Math.sin(time * 0.26 + state.seed) * 0.16;
+      gl.uniform3f(state.uAng, rotX, rotY, rotZ);
+      gl.drawElements(gl.TRIANGLES, state.count, gl.UNSIGNED_SHORT, 0);
+    };
+
+    let b3dRaf = 0;
+    let b3dLast = 0;
+    const b3dStatic = () => {
+      b3dStates.forEach((state, i) => renderB3d(state, 1.1 + i * 0.42));
+    };
+    const b3dTick = (now) => {
+      b3dRaf = 0;
+      if (reduceMotion.matches) return;
+      let any = false;
+      b3dStates.forEach((state) => { if (state.visible) any = true; });
+      if (!any) return;
+      b3dRaf = window.requestAnimationFrame(b3dTick);
+      if (!document.hidden && now - b3dLast < 32) return;
+      b3dLast = now;
+      const time = now / 1000;
+      b3dStates.forEach((state) => {
+        if (!state.visible) return;
+        renderB3d(state, time + 1.1 + state.seed * 0.2);
+      });
+    };
+
+    if (b3dStates.length) {
+      if (reduceMotion.matches) {
+        b3dStatic();
+      } else if ('IntersectionObserver' in window) {
+        b3dStatic();
+        const b3dObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            const state = b3dStates.find((item) => item.canvas === entry.target);
+            if (state) state.visible = entry.isIntersecting;
+          });
+          if (!b3dRaf) b3dRaf = window.requestAnimationFrame(b3dTick);
+        }, { rootMargin: '140px 0px' });
+        b3dStates.forEach((state) => b3dObserver.observe(state.canvas));
+      } else {
+        b3dStates.forEach((state) => { state.visible = true; });
+        b3dRaf = window.requestAnimationFrame(b3dTick);
+      }
+
+      if (reduceMotion.addEventListener) {
+        reduceMotion.addEventListener('change', () => {
+          if (reduceMotion.matches) {
+            if (b3dRaf) {
+              window.cancelAnimationFrame(b3dRaf);
+              b3dRaf = 0;
+            }
+            b3dStatic();
+          } else {
+            b3dStates.forEach((state) => { state.visible = true; });
+            if (!b3dRaf) b3dRaf = window.requestAnimationFrame(b3dTick);
+          }
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (reduceMotion.matches) b3dStatic();
+      });
+    }
+  }
 
   /* ---------- Scroll progress, scroll percentage, active nav, header state ---------- */
   const progressBar = $('[data-scroll-progress]');

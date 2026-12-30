@@ -85,7 +85,7 @@ async function openPage(width, height, options = {}) {
   await page.waitForTimeout(100);
   await runAxe(page, 'desktop 1440 — alternate tabs, gesture, RAG done, board moved');
 
-  // Scroll-settled states for the motion sections: reel (posters, ribbons) then vault (rings, chips, steps).
+  // Scroll-settled state for the vault (rings, chips, steps).
   const scrollSettled = async (sel, offset, wait) => {
     await page.evaluate(([s, o]) => {
       const el = document.querySelector(s);
@@ -93,8 +93,6 @@ async function openPage(width, height, options = {}) {
     }, [sel, offset]);
     await page.waitForTimeout(wait);
   };
-  await scrollSettled('.reel__window', 120, 900);
-  await runAxe(page, 'desktop 1440 — reel revealed (posters, ribbons, footer links)');
   await scrollSettled('.vault__stage', 100, 1400);
   await runAxe(page, 'desktop 1440 — vault revealed (rings, glass chips, three steps)');
   await page.locator('#contact-title').scrollIntoViewIfNeeded();
@@ -141,8 +139,6 @@ async function openPage(width, height, options = {}) {
     }, [sel, offset]);
     await page.waitForTimeout(wait);
   };
-  await mScroll('.reel__window', 90, 900);
-  await runAxe(page, 'mobile 390 — reel revealed (posters without ribbons)');
   await mScroll('.vault__stage', 90, 1400);
   await runAxe(page, 'mobile 390 — vault revealed (rings, single-column steps)');
 
@@ -158,7 +154,7 @@ async function openPage(width, height, options = {}) {
 {
   const { ctx, page } = await openPage(320, 700);
   await runAxe(page, 'small 320 — initial page');
-  for (const [sel, offset, wait, label] of [['.reel__window', 80, 900, 'small 320 — reel revealed'], ['.vault__stage', 80, 1400, 'small 320 — vault revealed']]) {
+  for (const [sel, offset, wait, label] of [['.vault__stage', 80, 1400, 'small 320 — vault revealed']]) {
     await page.evaluate(([s, o]) => {
       const el = document.querySelector(s);
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - o, behavior: 'instant' });
@@ -179,7 +175,7 @@ async function openPage(width, height, options = {}) {
   await page.click('[data-rag-run]');
   await page.waitForTimeout(120);
   await runAxe(page, 'desktop 1280 reduced motion — AI tab, Fist gesture, RAG settled');
-  for (const [sel, offset, wait, label] of [['.reel__window', 110, 500, 'desktop 1280 reduced motion — reel static'], ['.vault__stage', 90, 700, 'desktop 1280 reduced motion — vault static']]) {
+  for (const [sel, offset, wait, label] of [['.vault__stage', 90, 700, 'desktop 1280 reduced motion — vault static']]) {
     await page.evaluate(([s, o]) => {
       const el = document.querySelector(s);
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - o, behavior: 'instant' });

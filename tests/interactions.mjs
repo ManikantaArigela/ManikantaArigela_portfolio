@@ -138,9 +138,6 @@ const requiredCopy = [
   'The rest of the workbench.',
   'Four sheets, one working file.',
   'Start a conversation',
-  'Five builds,',
-  'running in a loop.',
-  'Posters are typeset summaries, not screenshots',
   'One vault.',
   'Three moves.',
   'Bring the raw material in.',
@@ -197,7 +194,7 @@ check('all profile, project, upstream PR and public repository links present', m
 check('direct email and phone links present',
   basics.hrefs.includes('mailto:arigelamanikanta2005@gmail.com') && basics.hrefs.includes('tel:+919515667677'));
 const badBlank = basics.blankLinks.filter((link) => !/noopener/.test(link.rel) || !/noreferrer/.test(link.rel));
-check('every new-tab link (70) uses rel="noopener noreferrer"', basics.blankLinks.length === 70 && badBlank.length === 0,
+check('every new-tab link (50) uses rel="noopener noreferrer"', basics.blankLinks.length === 50 && badBlank.length === 0,
   `count=${basics.blankLinks.length} bad=${badBlank.map((link) => link.href).join(' | ')}`);
 check('no leftover cartographer content in the page',
   !/Maren|Solberg|cartograph|Harbour loop|Fjordvegen|kestrel/i.test(basics.raw));
@@ -626,136 +623,15 @@ check('kinetic band: clicking the toolkit tile jumps to #stack below the sticky 
   tileJump.hash === '#stack' && tileJump.stackTop >= tileJump.headerBottom && tileJump.stackTop - tileJump.headerBottom <= 40, JSON.stringify(tileJump));
 await page.evaluate(() => history.replaceState(null, '', location.pathname + location.search));
 
-/* ---------- The reel ---------- */
-section('The reel — moving poster lanes, ribbons, pause and scroll motion');
-const reelTop = await page.evaluate(() => {
-  const root = document.querySelector('[data-reel]');
-  return root.getBoundingClientRect().top + window.scrollY;
-});
-const scrollReelTo = async (y, wait = 280) => {
-  await page.evaluate((yy) => window.scrollTo(0, yy), y);
-  await sleep(page, wait);
-};
-await scrollReelTo(reelTop - 90, 1000);
-const reel = await page.evaluate(() => {
-  const root = document.querySelector('[data-reel]');
-  const win = root.querySelector('.reel__window');
-  const tracks = [...root.querySelectorAll('.reel__lane-track')];
-  const ribbons = [...root.querySelectorAll('.reel__ribbon')];
-  const links = [...root.querySelectorAll('a.poster')];
-  const norm = (el) => el.textContent.replace(/\s+/g, ' ').trim();
-  return {
-    revealed: root.querySelector('.reel__head').classList.contains('is-revealed') && root.querySelector('.reel__foot').classList.contains('is-revealed'),
-    head: root.querySelector('h2').innerText.replace(/\s+/g, ' ').trim(),
-    eyebrow: norm(root.querySelector('.eyebrow')),
-    lead: norm(root.querySelector('.reel__lead')),
-    windowRole: win.getAttribute('role'), windowLabel: win.getAttribute('aria-label'), windowTab: win.getAttribute('tabindex'),
-    links: links.map((a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), tab: a.getAttribute('tabindex'), ghost: !!a.closest('.reel__lane-group--ghost'), w: Math.round(a.getBoundingClientRect().width), h: Math.round(a.getBoundingClientRect().height), label: norm(a) })),
-    lanes: tracks.map((t) => {
-      const groups = [...t.querySelectorAll('.reel__lane-group')];
-      const cs = getComputedStyle(t);
-      return {
-        anim: cs.animationName, dir: cs.animationDirection, dur: parseFloat(cs.animationDuration), iter: cs.animationIterationCount,
-        groups: groups.length,
-        posters: groups.map((g) => g.querySelectorAll('.poster').length),
-        ghostsHidden: [...t.querySelectorAll('.reel__lane-group--ghost')].map((g) => g.getAttribute('aria-hidden')),
-        ghostLinks: t.querySelectorAll('.reel__lane-group--ghost a').length,
-        ghostTabs: [...t.querySelectorAll('.reel__lane-group--ghost a')].map((a) => a.getAttribute('tabindex')).join(','),
-        leadLinks: t.querySelectorAll('.reel__lane-group:not(.reel__lane-group--ghost) a').length,
-        leadTabs: [...t.querySelectorAll('.reel__lane-group:not(.reel__lane-group--ghost) a')].map((a) => a.getAttribute('tabindex')).join(','),
-        ghostSameCopy: groups.length === 2 && norm(groups[0]) === norm(groups[1]) && groups.length === 2 &&
-          [...groups[0].querySelectorAll('a.poster')].every((a, i) => a.getAttribute('href') === groups[1].querySelectorAll('a.poster')[i]?.getAttribute('href')),
-      };
-    }),
-    ribbons: ribbons.map((r) => {
-      const groups = [...r.querySelectorAll('.reel__ribbon-group')];
-      const cs = getComputedStyle(r.querySelector('.reel__ribbon-track'));
-      const rs = getComputedStyle(r);
-      return {
-        hidden: r.getAttribute('aria-hidden'),
-        text: norm(r.querySelector('.reel__ribbon-item')),
-        groups: groups.length,
-        items: groups.map((g) => g.querySelectorAll('.reel__ribbon-item').length),
-        sameCopy: groups.length === 2 && groups[0].textContent === groups[1].textContent,
-        anim: cs.animationName, dir: cs.animationDirection, iter: cs.animationIterationCount,
-        bg: rs.backgroundColor,
-      };
-    }),
-    titles: [...root.querySelectorAll('.reel__lane--a .reel__lane-group:first-child .poster__title')].map((t) => t.textContent.replace(/\s+/g, ' ').trim()),
-    shine: root.querySelectorAll('.poster__shine').length,
-    footNote: norm(root.querySelector('.reel__note')),
-    footLinks: [...root.querySelectorAll('.reel__foot-links a')].map((a) => ({ href: a.getAttribute('href'), text: norm(a), h: Math.round(a.getBoundingClientRect().height) })),
-  };
-});
-const reelHrefs = [
-  'https://github.com/ManikantaArigela/tdl-application',
-  'https://github.com/ksri01437-crypto/opencv-proj',
-  'https://github.com/Jayasreeyellapu/CIEverse',
-  'https://github.com/regulanikhitha/RCTS-C4GT-TEAM-4',
-  'https://github.com/ManikantaArigela/chatbot',
-];
-check('the reel: heading, honest footnote and links to the five real repositories as posters',
-  reel.revealed && reel.head === 'Five builds, running in a loop.' && /pause it/.test(reel.lead) &&
-  reel.links.length === 20 && reel.links.every((a) => a.target === '_blank' && a.rel === 'noopener noreferrer' && a.label.length > 20) &&
-  reel.links.filter((a) => a.ghost && a.tab === '-1').length === 10 && reel.links.filter((a) => !a.ghost && a.tab === null).length === 10 &&
-  new Set(reel.links.map((a) => a.href)).size === 5 && reelHrefs.every((h) => reel.links.some((a) => a.href === h)) &&
-  reel.links.every((a) => a.w >= 230 && a.h >= 300) && reel.titles.join(' | ') === 'TDL | Hand Gesture | CIEverse | C4GT Attendance | AI Chatbot',
-  JSON.stringify({ head: reel.head, links: reel.links.map((a) => `${a.href.split('/').pop()}${a.ghost ? '(ghost)' : ''}`), titles: reel.titles }));
-check('the reel: two looping poster lanes with duplicated ghost copies (aria-hidden, not tabbable, same five real links, same copy) travelling opposite ways',
-  reel.lanes.length === 2 && reel.lanes.every((l) => l.anim === 'reel-lane' && l.iter === 'infinite' && l.groups === 2 && l.posters.join() === '5,5' && l.ghostsHidden.join() === 'true' && l.ghostLinks === 5 && l.ghostTabs === '-1,-1,-1,-1,-1' && l.leadLinks === 5 && l.leadTabs === ',,,,' && l.ghostSameCopy) &&
-  reel.lanes[0].dir === 'normal' && reel.lanes[1].dir === 'reverse' && reel.lanes[0].dur >= 30 && reel.lanes[1].dur > reel.lanes[0].dur && reel.shine === 20,
-  JSON.stringify(reel.lanes));
-check('the reel: three tilted marquee ribbons (ink glass, pastel lilac, electric violet) run decorative, seamless and animated',
-  reel.ribbons.length === 3 && reel.ribbons.every((r) => r.hidden === 'true' && r.groups === 2 && r.items.join() === '5,5' && r.sameCopy && r.anim === 'reel-marquee' && r.iter === 'infinite') &&
-  reel.ribbons.map((r) => r.text).join(' | ') === 'selected builds · 2026 | data in · useful things out | five builds · one working method' &&
-  reel.ribbons.map((r) => r.dir).join() === 'normal,reverse,normal' &&
-  reel.ribbons.map((r) => r.bg).join(' ') === 'rgb(15, 10, 34) rgb(224, 200, 255) rgb(139, 92, 255)',
-  JSON.stringify(reel.ribbons.map((r) => `${r.text}:${r.dir}:${r.bg}`)));
-check('the reel: focusable group label, pause instructions and 44px footer links to work and toolkit',
-  reel.windowRole === 'group' && /Project posters/.test(reel.windowLabel || '') && reel.windowTab === '0' &&
-  reel.eyebrow.includes('the reel') && /typeset summaries, not screenshots/.test(reel.footNote) &&
-  reel.footLinks.map((l) => `${l.text}:${l.href}`).join('|') === 'Read the case studies:#work|Open the toolkit:#stack' && reel.footLinks.every((l) => l.h >= 44),
-  JSON.stringify({ role: reel.windowRole, label: reel.windowLabel, foot: reel.footLinks }));
-
-const reelPlay = () => page.evaluate(() => ({
-  lanes: [...document.querySelectorAll('.reel__lane-track')].map((t) => getComputedStyle(t).animationPlayState),
-  ribbons: [...document.querySelectorAll('.reel__ribbon-track')].map((t) => getComputedStyle(t).animationPlayState),
+/* ---------- Removed reel section ---------- */
+section('The reel section was removed');
+const reelGone = await page.evaluate(() => ({
+  section: !!document.querySelector('#reel, [data-reel], .reel'),
+  posters: document.querySelectorAll('.poster, .reel__window, .reel__ribbon').length,
+  copy: /Five builds,\s*running in a loop\.|the reel\s*[?-]\s*builds in motion/i.test(document.body.innerText),
 }));
-const idlePlay = await reelPlay();
-const reelBox = await page.evaluate(() => {
-  const r = document.querySelector('.reel__window').getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: Math.min(innerHeight - 40, Math.max(40, r.top + r.height / 2)) };
-});
-await page.mouse.move(reelBox.x, reelBox.y);
-await sleep(page, 140);
-const hoverPlay = await reelPlay();
-await page.mouse.move(3, 3);
-await sleep(page, 140);
-await page.evaluate(() => document.querySelector('.reel__lane--a a.poster').focus());
-await sleep(page, 140);
-const focusPlay = await reelPlay();
-const focusedPoster = await page.evaluate(() => ({ cls: String(document.activeElement.className), inside: !!document.activeElement.closest('.reel__window') }));
-await page.evaluate(() => document.activeElement.blur());
-await sleep(page, 140);
-const resumedPlay = await reelPlay();
-check('the reel pauses on hover and keyboard focus, then resumes when left',
-  idlePlay.lanes.every((s) => s === 'running') && idlePlay.ribbons.every((s) => s === 'running') &&
-  hoverPlay.lanes.every((s) => s === 'paused') && hoverPlay.ribbons.every((s) => s === 'paused') &&
-  focusPlay.lanes.every((s) => s === 'paused') && focusPlay.ribbons.every((s) => s === 'paused') && focusedPoster.cls.startsWith('poster') && focusedPoster.inside &&
-  resumedPlay.lanes.every((s) => s === 'running'),
-  JSON.stringify({ idlePlay, hoverPlay, focusPlay, resumedPlay, focusedPoster }));
-
-const reelTiltState = () => page.evaluate(() => {
-  const t = document.querySelector('.reel__tilt');
-  return { rp: parseFloat(t.style.getPropertyValue('--rp') || 'NaN'), raw: t.style.getPropertyValue('--rp'), transform: getComputedStyle(t).transform };
-});
-await scrollReelTo(reelTop - 420);
-const tiltA = await reelTiltState();
-await scrollReelTo(reelTop + 160);
-const tiltB = await reelTiltState();
-check('the reel tilts with scroll: --rp rises as it crosses the viewport and feeds the lane transform',
-  Number.isFinite(tiltA.rp) && Number.isFinite(tiltB.rp) && tiltB.rp - tiltA.rp > 0.15 && tiltA.transform !== tiltB.transform && tiltA.transform !== 'none',
-  JSON.stringify({ tiltA, tiltB }));
+check('the reel section and its posters, ribbons and copy are gone from the page',
+  !reelGone.section && reelGone.posters === 0 && !reelGone.copy, JSON.stringify(reelGone));
 
 /* ---------- Field sheets ---------- */
 section('Field sheets — sticky stacked dossier');
@@ -1317,7 +1193,7 @@ const atBottom = await page.evaluate(() => ({
   counters: [...document.querySelectorAll('[data-count-to]')].map((el) => el.dataset.countTo === el.textContent.trim()),
 }));
 check('bottom of page: pill reads 100%, bar completes, Contact is current, and every reveal element has appeared',
-  atBottom.pct === '100%' && atBottom.bar === 'scaleX(1)' && atBottom.current.join() === '#contact' && atBottom.unrevealed === 0 && atBottom.revealTotal === 19,
+  atBottom.pct === '100%' && atBottom.bar === 'scaleX(1)' && atBottom.current.join() === '#contact' && atBottom.unrevealed === 0 && atBottom.revealTotal === 17,
   JSON.stringify(atBottom));
 check('all five animated counters land on their real snapshot values after being revealed',
   atBottom.counters.length === 5 && atBottom.counters.every(Boolean), JSON.stringify(atBottom.counters));
@@ -1629,7 +1505,7 @@ const smallV5 = await page.evaluate(() => {
 });
 check('320px: V5 footer wordmark stays on one line inside its panel, and the pill header and every inset panel keep ?8px canvas margins',
   smallV5.wm.l >= 0 && smallV5.wm.r >= 0 && smallV5.wm.textW <= smallV5.wm.boxW && smallV5.ghost === 'none' &&
-  smallV5.panels.length === 14 && smallV5.panels.every((p) => p.l >= 8 && p.r <= smallV5.iw - 8) &&
+  smallV5.panels.length === 13 && smallV5.panels.every((p) => p.l >= 8 && p.r <= smallV5.iw - 8) &&
   smallV5.header.pos === 'fixed' && smallV5.header.radius === '999px' && smallV5.header.l >= 8 && smallV5.header.r <= smallV5.iw - 8 && smallV5.doc <= smallV5.iw,
   JSON.stringify(smallV5));
 await page.setViewportSize({ width: 1440, height: 900 });
@@ -1691,32 +1567,19 @@ check('mobile 390: scrolling the sheets sets no scroll-driven dimming and every 
   JSON.stringify(mobileSheets));
 check('mobile 390: viewport meta allows zoom (no maximum-scale / user-scalable=no)', !/maximum-scale|user-scalable\s*=\s*no/i.test(mobileLayout.viewportMeta || ''), mobileLayout.viewportMeta);
 
-await mpage.evaluate(() => { const w = document.querySelector('.reel__window'); window.scrollTo({ top: w.getBoundingClientRect().top + scrollY - 90, behavior: 'instant' }); });
-await sleep(mpage, 900);
-const mobileReel = await mpage.evaluate(() => {
-  const win = document.querySelector('.reel__window');
-  const wr = win.getBoundingClientRect();
-  const ws = getComputedStyle(win);
+const mobileHeader = await mpage.evaluate(() => {
   const hs = getComputedStyle(document.querySelector('.site-header'));
-  const posters = [...win.querySelectorAll('a.poster')].filter((p) => { const r = p.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; });
   return {
     headerPos: hs.position, headerRadius: hs.borderTopLeftRadius,
     deckDisplay: getComputedStyle(document.querySelector('.hero__deck')).display,
-    winOverflow: ws.overflowX, winLeft: Math.round(wr.left), winRight: Math.round(wr.right),
-    laneA: getComputedStyle(document.querySelector('.reel__lane--a .reel__lane-track')).animationName,
-    laneB: getComputedStyle(document.querySelector('.reel__lane--b .reel__lane-track')).animationName,
-    posterW: Math.round(Math.min(...posters.map((p) => p.getBoundingClientRect().width))),
-    posterH: Math.round(Math.min(...posters.map((p) => p.getBoundingClientRect().height))),
-    footHeights: [...document.querySelectorAll('.reel__foot-links a')].map((a) => Math.round(a.getBoundingClientRect().height)),
+    reelGone: !document.querySelector('#reel, .reel, .poster'),
     overflow: document.documentElement.scrollWidth > innerWidth,
   };
 });
-check('mobile 390: floating pill header keeps the top bar, hero deck hides, and the reel keeps both lanes moving inside a clipped window with 44px footer links',
-  mobileReel.headerPos === 'fixed' && mobileReel.headerRadius === '999px' && mobileReel.deckDisplay === 'none' &&
-  mobileReel.winOverflow === 'hidden' && mobileReel.winLeft >= 0 && mobileReel.winRight <= 390 &&
-  mobileReel.laneA === 'reel-lane' && mobileReel.laneB === 'reel-lane' && mobileReel.posterW >= 230 && mobileReel.posterH >= 300 &&
-  mobileReel.footHeights.length === 2 && mobileReel.footHeights.every((h) => h >= 44) && !mobileReel.overflow && mobileErrors.length === 0,
-  JSON.stringify(mobileReel));
+check('mobile 390: floating pill header keeps the top bar, hero deck hides, and no reel remains',
+  mobileHeader.headerPos === 'fixed' && mobileHeader.headerRadius === '999px' && mobileHeader.deckDisplay === 'none' &&
+  mobileHeader.reelGone && !mobileHeader.overflow && mobileErrors.length === 0,
+  JSON.stringify(mobileHeader));
 
 await mpage.evaluate(() => { const s = document.querySelector('.vault__steps'); window.scrollTo({ top: s.getBoundingClientRect().top + scrollY - 80, behavior: 'instant' }); });
 await sleep(mpage, 1400);
@@ -1935,13 +1798,13 @@ const v5 = await page.evaluate(() => {
     },
   };
 });
-const v5PanelNames = 'hero,work,gesture-band,cieverse-band,more,reel,kinetic,frames,stack,vault,signal,about,contact,site-footer';
+const v5PanelNames = 'hero,work,gesture-band,cieverse-band,more,kinetic,frames,stack,vault,signal,about,contact,site-footer';
 check('V5 canvas: near-black body under a fixed violet ringed backdrop (8 layers, animated ripple rings)',
   v5.bodyBg === 'rgb(5, 4, 11)' && /radial-gradient/.test(v5.sceneBg) && /linear-gradient/.test(v5.sceneBg) && /rgba\(139, 92, 255/.test(v5.sceneBg) &&
   v5.sceneLayers === 8 && v5.ringsAnim === 'v5-rings' && /repeating-radial-gradient/.test(v5.ringsBg),
   JSON.stringify({ bodyBg: v5.bodyBg, layers: v5.sceneLayers, ringsAnim: v5.ringsAnim, sceneBg: v5.sceneBg.slice(0, 90) }));
-check('V5 panels: all 14 top-level sections and the footer are inset, rounded, hairline-edged glass panels',
-  v5.panels.map((p) => p.cls).join() === v5PanelNames && v5.panels.length === 14 &&
+check('V5 panels: all 13 top-level sections and the footer are inset, rounded, hairline-edged glass panels',
+  v5.panels.map((p) => p.cls).join() === v5PanelNames && v5.panels.length === 13 &&
   v5.panels.every((p) => p.radius >= 22 && (p.overflow === 'clip' || p.overflow === 'hidden') && /^rgba\(\d+, \d+, 255, 0\.\d+\)$/.test(p.border) && parseFloat(p.border.split(', ')[3]) >= 0.14 && p.l >= 22 && p.r <= 1418 && p.w <= 1560) &&
   new Set(v5.panels.map((p) => `${p.l}:${p.r}:${p.w}`)).size === 1,
   JSON.stringify(v5.panels));
@@ -2260,7 +2123,7 @@ const rmStatic = await rmpage.evaluate(() => {
   };
 });
 check('reduced motion: every reveal is visible at load with counters already at their final values',
-  rmStatic.revealTotal === 19 && rmStatic.unrevealed === 0 && rmStatic.stageRevealed && rmStatic.counterCount === 5 && rmStatic.counters.every(Boolean) &&
+  rmStatic.revealTotal === 17 && rmStatic.unrevealed === 0 && rmStatic.stageRevealed && rmStatic.counterCount === 5 && rmStatic.counters.every(Boolean) &&
   rmStatic.tile.opacity === '1' && rmStatic.tile.w >= 56 && rmStatic.tile.h >= 56,
   JSON.stringify({ reveals: rmStatic.revealTotal, unrevealed: rmStatic.unrevealed, counters: rmStatic.counters, tile: rmStatic.tile }));
 const rmInstant = (a, name) => a.name === name && a.duration <= 0.001 && a.iterations === '1';
@@ -2325,28 +2188,26 @@ const rmScrollTo = async (sel) => {
   await rmpage.evaluate((s) => { const el = document.querySelector(s); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }); }, sel);
   await sleep(rmpage, 260);
 };
-await rmScrollTo('.reel__window');
-const rmReel = await rmpage.evaluate(() => {
-  const root = document.querySelector('[data-reel]');
-  const win = root.querySelector('.reel__window');
-  const visible = [...root.querySelectorAll('.reel__window .poster')].filter((p) => p.getClientRects().length && p.getBoundingClientRect().width > 0);
+const rmV8 = await rmpage.evaluate(() => {
+  const canvases = [...document.querySelectorAll('canvas[data-b3d]')];
+  const glOk = canvases.filter((c) => !!(c.getContext('webgl') || c.getContext('experimental-webgl'))).length;
+  const sized = canvases.filter((c) => c.width > 0 && c.height > 0).length;
+  const b3d = [...document.querySelectorAll('.b3d')];
   return {
-    ribbon: getComputedStyle(root.querySelector('.reel__ribbon')).display,
-    laneB: getComputedStyle(root.querySelector('.reel__lane--b')).display,
-    ghost: getComputedStyle(root.querySelector('.reel__lane-group--ghost')).display,
-    trackAnim: getComputedStyle(root.querySelector('.reel__lane--a .reel__lane-track')).animationName,
-    tiltTransform: getComputedStyle(root.querySelector('.reel__tilt')).transform,
-    rp: root.querySelector('.reel__tilt').style.getPropertyValue('--rp'),
-    winOverflow: getComputedStyle(win).overflowX,
-    visible: visible.length,
-    visibleLinks: visible.every((p) => p.tagName === 'A' && /^https:\/\/github\.com\//.test(p.getAttribute('href') || '')),
-    staticFits: visible.every((p) => { const r = p.getBoundingClientRect(); return r.left >= 0 && r.top >= 0; }) && root.querySelector('.reel__window').scrollWidth > root.querySelector('.reel__window').clientWidth,
+    canvases: canvases.length,
+    kinds: canvases.map((c) => c.dataset.b3d).join(','),
+    glOk, sized,
+    hidden: b3d.every((el) => el.getAttribute('aria-hidden') === 'true'),
+    translate: [...new Set(b3d.map((el) => getComputedStyle(el).translate))].join(','),
+    lagVar: b3d.map((el) => el.style.getPropertyValue('--lag-y')).join(''),
+    repoTranslate: [...new Set([...document.querySelectorAll('.repo')].map((el) => getComputedStyle(el).translate))].join(','),
+    repoRx: [...document.querySelectorAll('.repo')].map((el) => el.style.getPropertyValue('--rx')).join(''),
   };
 });
-check('reduced motion: the reel becomes a swipeable static strip — one lane, five real poster links, no ribbons, ghost copies or track motion',
-  rmReel.ribbon === 'none' && rmReel.laneB === 'none' && rmReel.ghost === 'none' && rmReel.trackAnim === 'none' && rmReel.tiltTransform === 'none' && rmReel.rp === '' &&
-  rmReel.winOverflow === 'auto' && rmReel.visible === 5 && rmReel.visibleLinks && rmReel.staticFits,
-  JSON.stringify(rmReel));
+check('reduced motion: 3D canvases render one still WebGL frame with no lag or repo slide variables',
+  rmV8.canvases === 3 && rmV8.kinds === 'knot,torus,ico' && rmV8.glOk === 3 && rmV8.sized === 3 && rmV8.hidden &&
+  rmV8.translate === 'none' && rmV8.lagVar === '' && rmV8.repoTranslate === 'none' && rmV8.repoRx === '',
+  JSON.stringify(rmV8));
 
 await rmScrollTo('.vault__stage');
 const rmVault = await rmpage.evaluate(() => {
